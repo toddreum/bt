@@ -1,0 +1,1451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="/js/cache-buster.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us - Whack A Woke!</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        .turd-emoji { display: inline-block; width: 1em; height: 1em; background: url('/sprites/turd-emoji.svg') center/contain no-repeat; vertical-align: middle; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: #fff;
+            min-height: 100vh;
+            line-height: 1.7;
+        }
+        
+        /* VIDEO MODAL - Embedded Player */
+        .video-modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 10000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .video-modal-overlay.active { display: flex; }
+        .video-modal-content {
+            position: relative;
+            width: 100%;
+            max-width: 900px;
+            background: #000;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 0 50px rgba(255,215,0,0.3);
+        }
+        .video-modal-content iframe {
+            width: 100%;
+            aspect-ratio: 16/9;
+            border: none;
+        }
+        .video-modal-close {
+            position: absolute;
+            top: -40px;
+            right: 0;
+            background: #ef4444;
+            color: #fff;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s;
+        }
+        .video-modal-close:hover { transform: scale(1.1); background: #dc2626; }
+        .video-modal-title {
+            padding: 12px 15px;
+            background: linear-gradient(135deg, #1a1a2e, #0f3460);
+            color: #ffd700;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        
+        /* Navigation Bar */
+        .nav-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 20px;
+            background: rgba(15, 23, 42, 0.95);
+            border-bottom: 2px solid #ffd700;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+        .nav-logo img { height: 100px; }
+        .nav-logo span { color: #fff; font-size: 20px; font-weight: 800; }
+        .nav-links { display: flex; gap: 10px; }
+        .nav-btn {
+            padding: 10px 18px;
+            border-radius: 999px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+        .nav-btn.primary { background: linear-gradient(135deg, #ffd700, #f59e0b); color: #000; }
+        .nav-btn.secondary { background: rgba(78,205,196,0.2); color: #4ecdc4; border: 1px solid #4ecdc4; }
+        .nav-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(255,215,0,0.3); }
+        
+        header {
+            text-align: center;
+            padding: 40px 20px 30px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        h1 {
+            font-size: 2.5em;
+            color: #ffd700;
+            text-shadow: 2px 2px 0 #8B4513;
+            margin-bottom: 10px;
+        }
+        
+        .back-btn {
+            display: inline-block;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            padding: 10px 25px;
+            border-radius: 25px;
+            text-decoration: none;
+            margin-top: 15px;
+            border: 2px solid rgba(255,255,255,0.3);
+            transition: all 0.3s;
+        }
+        
+        .back-btn:hover {
+            background: rgba(255,215,0,0.2);
+            border-color: #ffd700;
+        }
+        
+        main {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        
+        .story-section {
+            background: rgba(255,255,255,0.05);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            border-left: 4px solid #ffd700;
+        }
+        
+        .story-section h2 {
+            color: #4ecdc4;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+        }
+        
+        .story-section p {
+            color: rgba(255,255,255,0.9);
+            margin-bottom: 20px;
+            font-size: 1.1em;
+        }
+        
+        .highlight-box {
+            background: linear-gradient(135deg, rgba(255,215,0,0.15), rgba(78,205,196,0.1));
+            border-radius: 15px;
+            padding: 30px;
+            margin: 30px 0;
+            text-align: center;
+        }
+        
+        .highlight-box p {
+            font-size: 1.3em;
+            font-style: italic;
+            color: #ffd700;
+            margin: 0;
+        }
+        
+        .values-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        .value-card {
+            background: rgba(255,255,255,0.08);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: transform 0.3s;
+        }
+        
+        .value-card:hover {
+            transform: translateY(-5px);
+            border-color: #4ecdc4;
+        }
+        
+        .value-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+        
+        .value-card h3 {
+            color: #ffd700;
+            margin-bottom: 10px;
+        }
+        
+        .value-card p {
+            color: rgba(255,255,255,0.7);
+            font-size: 0.95em;
+        }
+        
+        .scripture-quote {
+            background: rgba(0,0,0,0.3);
+            border-radius: 15px;
+            padding: 25px;
+            margin: 30px 0;
+            border-left: 4px solid #4ecdc4;
+        }
+        
+        .scripture-quote p {
+            font-style: italic;
+            margin-bottom: 10px;
+        }
+        
+        .scripture-quote .reference {
+            color: #4ecdc4;
+            font-weight: bold;
+            font-style: normal;
+        }
+        
+        .team-note {
+            text-align: center;
+            padding: 30px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 20px;
+            margin-top: 40px;
+        }
+        
+        .team-note h3 {
+            color: #ffd700;
+            margin-bottom: 15px;
+        }
+        
+        /* Video Slider Styles */
+        .video-slider-section {
+            margin: 40px 0;
+            padding: 30px;
+            background: linear-gradient(135deg, rgba(139,92,246,0.15), rgba(78,205,196,0.1));
+            border-radius: 20px;
+            border: 2px solid rgba(139,92,246,0.3);
+        }
+        .video-slider-section h2 {
+            text-align: center;
+            color: #ffd700;
+            margin-bottom: 10px;
+            font-size: 1.8em;
+        }
+        .video-slider-section > p {
+            text-align: center;
+            color: rgba(255,255,255,0.8);
+            margin-bottom: 25px;
+        }
+        .video-slider {
+            display: flex;
+            gap: 20px;
+            overflow-x: auto;
+            padding: 15px 5px;
+            scroll-snap-type: x mandatory;
+            scrollbar-width: thin;
+            scrollbar-color: #4ecdc4 #1a1a2e;
+        }
+        .video-slider::-webkit-scrollbar { height: 8px; }
+        .video-slider::-webkit-scrollbar-track { background: #1a1a2e; border-radius: 4px; }
+        .video-slider::-webkit-scrollbar-thumb { background: #4ecdc4; border-radius: 4px; }
+        .video-card {
+            flex: 0 0 300px;
+            scroll-snap-align: start;
+            background: rgba(30, 27, 75, 0.6);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(78,205,196,0.3);
+            transition: all 0.3s;
+        }
+        .video-card:hover {
+            transform: translateY(-5px);
+            border-color: #ffd700;
+            box-shadow: 0 8px 25px rgba(255,215,0,0.2);
+        }
+        .video-card .video-thumb {
+            position: relative;
+            width: 100%;
+            height: 170px;
+            overflow: hidden;
+            cursor: pointer;
+            display: block;
+            background: #000;
+        }
+        .video-card .video-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .video-card .video-thumb::after {
+            content: '▶';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60px;
+            height: 42px;
+            background: rgba(255,0,0,0.9);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: #fff;
+            transition: background 0.2s;
+        }
+        .video-card .video-thumb:hover::after {
+            background: rgba(255,0,0,1);
+        }
+        .video-card .video-info {
+            padding: 12px 15px;
+        }
+        .video-card h3 { color: #fff; font-size: 13px; margin-bottom: 4px; }
+        .video-card p { color: #9ca3af; font-size: 11px; margin: 0; }
+        
+        /* Truth Section */
+        .truth-section {
+            margin: 40px 0;
+            padding: 40px 30px;
+            background: linear-gradient(135deg, rgba(34,197,94,0.1), rgba(16,185,129,0.1));
+            border-radius: 20px;
+            border: 2px solid rgba(34,197,94,0.4);
+        }
+        .truth-section h2 {
+            color: #22c55e;
+            font-size: 1.8em;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        .truth-section h3 {
+            color: #ffd700;
+            font-size: 1.3em;
+            margin: 25px 0 15px;
+        }
+        .truth-section p {
+            color: rgba(255,255,255,0.9);
+            margin-bottom: 15px;
+            font-size: 1.05em;
+        }
+        .truth-highlight {
+            background: rgba(255,215,0,0.1);
+            border-left: 4px solid #ffd700;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 0 12px 12px 0;
+        }
+        .truth-scripture {
+            color: #a78bfa;
+            font-style: italic;
+            text-align: center;
+            padding: 20px;
+            font-size: 1.15em;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: rgba(255,255,255,0.5);
+            border-top: 1px solid rgba(255,255,255,0.1);
+            margin-top: 40px;
+        }
+        
+        footer a {
+            color: #4ecdc4;
+            text-decoration: none;
+        }
+        footer a:hover { text-decoration: underline; }
+        .footer-charity {
+            color: #a78bfa;
+            margin-top: 10px;
+            font-size: 0.9em;
+        }
+        
+        @media (max-width: 768px) {
+            .nav-bar { flex-wrap: wrap; gap: 10px; justify-content: center; }
+            .nav-links { gap: 6px; }
+            .nav-btn { padding: 8px 12px; font-size: 11px; }
+            header { padding: 25px 15px 20px; }
+            h1 { font-size: 2em; }
+            main { padding: 25px 15px; }
+            .story-section { padding: 25px 20px; }
+            .story-section h2 { font-size: 1.4em; }
+            .story-section p { font-size: 1em; }
+            .highlight-box { padding: 20px; }
+            .highlight-box p { font-size: 1.1em; }
+            .value-card { padding: 20px; }
+            .video-card { flex: 0 0 260px; }
+        }
+    </style>
+
+    <link rel="stylesheet" href="css/portraits.css?v=42.0">
+</head>
+<body>
+
+    <!-- Navigation Bar -->
+    <nav class="nav-bar">
+        <a href="/" class="nav-logo" style="display:flex;flex-direction:column;align-items:center;gap:5px;">
+            <img src="/logo.png" alt="Whack-A-Woke!" style="height:80px;">
+            <span style="color:#f59e0b;font-size:11px;">Be Awake, not A Woke!</span>
+        </a>
+        <div class="nav-links">
+            <a href="/play.html" class="nav-btn primary">🎮 Play Now</a>
+            <a href="/news.html" class="nav-btn secondary" style="background:linear-gradient(135deg,#dc2626,#b91c1c);border-color:#dc2626;">📰 Truth News 24/7!</a>
+            <a href="/shop.html" class="nav-btn secondary">🛒 Shop</a>
+        </div>
+    </nav>
+
+    <header>
+        <h1>👨‍👩‍👧‍👦 About Us</h1>
+        <p style="color: #4ecdc4; font-size: 1.2em;">The Story Behind Whack-A-Woke!</p>
+        <p style="color: #f59e0b; font-size: 0.9em; margin-top: 5px;">BirdTurds.com - Be Awake, not A Woke!</p>
+        <a href="index.html" class="back-btn">← Back to Home</a>
+    </header>
+    
+    <main>
+        <!-- The Origin Story -->
+        <section class="story-section">
+            <h2>🎮 How It All Started</h2>
+            <p>
+                It started with a simple observation that every parent knows too well: kids today are glued to their screens. 
+                A father watched as his own teenagers, along with kids everywhere, spent hours scrolling, gaming, and living 
+                in their digital worlds. This wasn't just happening in his home—it was happening everywhere, all over the world.
+            </p>
+            <p>
+                The easy path would have been to fight it. To lecture. To restrict. To confiscate devices and create conflict. 
+                But here's the thing about teenagers—the more you push, the more they pull away. The more you fight, the wider 
+                the gap becomes.
+            </p>
+            <p>
+                So this dad asked himself a different question: <strong>"What if, instead of fighting what they love, 
+                I could reach them through it?"</strong>
+            </p>
+        </section>
+        
+        <div class="highlight-box">
+            <p>"If you can't beat 'em... meet them where they are."</p>
+        </div>
+        
+        <!-- The Vision -->
+        <section class="story-section">
+            <h2>💡 The Vision</h2>
+            <p>
+                The idea was simple but powerful: create a game that's genuinely fun—something kids would actually 
+                want to play—but weave in messages of faith, encouragement, and positive values. Not in a preachy way. 
+                Not forced. Just naturally part of the experience.
+            </p>
+            <p>
+                Think about it: a kid spends 30 minutes playing Whack A Woke!, laughing at the chaos, trying to beat their 
+                high score. And somewhere in there, a Bible verse pops up. A moment of encouragement. A gentle reminder 
+                to take a break and drink some water—or better yet, do some pushups, situps, take a walk outside, 
+                get some sunshine and fresh air! Seeds being planted, one at a time.
+            </p>
+            <p>
+                And here's the bonus for parents: instead of screen time being a source of guilt and conflict, it becomes 
+                something you can feel a little lighter about. Your kid is still gaming, sure—but they're also being 
+                exposed to positive messages. That's a win.
+            </p>
+        </section>
+        
+        <!-- ==================== HOW TO PLAY - COMPLETE GUIDE ==================== -->
+        <section class="story-section" id="how-to-play">
+            <h2>🎮 HOW TO PLAY - Complete Guide</h2>
+            
+            <h3 style="color:#f59e0b;margin-top:20px;">⌨️ KEYBOARD CONTROLS</h3>
+            <div style="background:rgba(0,0,0,0.3);padding:15px;border-radius:10px;margin:10px 0;">
+                <p><strong>Movement:</strong></p>
+                <ul style="margin-left:20px;">
+                    <li><strong>A / ← Arrow</strong> - Move Left</li>
+                    <li><strong>D / → Arrow</strong> - Move Right</li>
+                    <li><strong>W / ↑ Arrow</strong> - Jump</li>
+                    <li><strong>S / ↓ Arrow / C</strong> - Crouch (duck under turds!)</li>
+                    <li><strong>Z</strong> - Go Prone (lay flat, very low profile)</li>
+                    <li><strong>SHIFT + Move</strong> - Run/Sprint</li>
+                </ul>
+                <p style="margin-top:10px;"><strong>Combat:</strong></p>
+                <ul style="margin-left:20px;">
+                    <li><strong>SPACE</strong> - Shoot (poop at birds & enemies)</li>
+                    <li><strong>B</strong> - Throw Holy Bible (kills demons!)</li>
+                    <li><strong>Y</strong> - Deploy Bible on ground (protection zone)</li>
+                    <li><strong>E</strong> - Arrest Globalists (when near them)</li>
+                    <li><strong>T</strong> - Call Lightning Strike (special ability)</li>
+                    <li><strong>G</strong> - Call Holy Wind/Tornado</li>
+                </ul>
+                <p style="margin-top:10px;"><strong>Menus & Abilities:</strong></p>
+                <ul style="margin-left:20px;">
+                    <li><strong>L</strong> - Open Angel/Power-up Menu</li>
+                    <li><strong>P</strong> - Quick-buy Ammo</li>
+                    <li><strong>K</strong> - Secret Commands</li>
+                    <li><strong>ESC</strong> - Pause Menu</li>
+                </ul>
+            </div>
+            
+            <h3 style="color:#f59e0b;margin-top:20px;">🎮 GAMEPAD CONTROLS</h3>
+            <div style="background:rgba(0,0,0,0.3);padding:15px;border-radius:10px;margin:10px 0;">
+                <ul style="margin-left:20px;">
+                    <li><strong>Left Stick / D-Pad</strong> - Movement</li>
+                    <li><strong>A Button</strong> - Jump</li>
+                    <li><strong>B Button</strong> - Crouch</li>
+                    <li><strong>X Button</strong> - Shoot</li>
+                    <li><strong>Y Button</strong> - Throw Bible</li>
+                    <li><strong>RB / RT</strong> - Special Abilities</li>
+                </ul>
+            </div>
+            
+            <h3 style="color:#f59e0b;margin-top:20px;">📱 MOBILE CONTROLS</h3>
+            <div style="background:rgba(0,0,0,0.3);padding:15px;border-radius:10px;margin:10px 0;">
+                <ul style="margin-left:20px;">
+                    <li><strong>Left Side Touch</strong> - Virtual joystick for movement</li>
+                    <li><strong>Right Side Touch</strong> - Shoot</li>
+                    <li><strong>Swipe Up</strong> - Jump</li>
+                    <li><strong>Swipe Down</strong> - Crouch</li>
+                    <li><strong>Bible Button</strong> - Throw Bible</li>
+                    <li><strong>Menu Button</strong> - Open menus</li>
+                </ul>
+            </div>
+        </section>
+        
+        <!-- ==================== GAME LEVELS ==================== -->
+        <section class="story-section" id="levels">
+            <h2>🗺️ GAME LEVELS - YOUR PATRIOTIC JOURNEY</h2>
+            <p style="margin-bottom:20px;color:#94a3b8;">Progress through 13 unique American landscapes! Kill birds to advance. Each level gets harder with faster birds, more enemies, and higher turd chances!</p>
+            
+            <div style="background:rgba(255,215,0,0.1);padding:15px;border-radius:10px;margin:10px 0;border:2px solid #ffd700;">
+                <h3 style="color:#ffd700;">🎄 Level 0: CHRISTMAS CELEBRATION (December Only)</h3>
+                <p>Seasonal holiday level! Enjoy the festive atmosphere with 🎅 Santa helpers, ⛄ snowmen, and holiday music.</p>
+                <p><em>🎯 Kill 10 birds | 🐦 Slow birds | ❄️ Special winter effects</em></p>
+            </div>
+            
+            <div style="background:rgba(34,197,94,0.15);padding:15px;border-radius:10px;margin:10px 0;border:2px solid #22c55e;">
+                <h3 style="color:#22c55e;">🌾 Level 1: COUNTRY FARM</h3>
+                <p>Start your journey on a peaceful American farm. Learn the controls, shoot birds, and meet friendly farmers and their dogs!</p>
+                <p><em>🎯 Kill 15 birds | 🚜 Green tractors help clear turds | 🐕 Don't shoot the dog!</em></p>
+            </div>
+            
+            <div style="background:rgba(34,197,94,0.15);padding:15px;border-radius:10px;margin:10px 0;border:2px solid #22c55e;">
+                <h3 style="color:#22c55e;">🌲 Level 2: DEEP FOREST</h3>
+                <p>Dense woodland with towering trees. Watch for hawks swooping from above!</p>
+                <p><em>🎯 Kill 20 birds | 🦅 Hawks are faster | 🐰 Rabbits roam (don't shoot!)</em></p>
+            </div>
+            
+            <div style="background:rgba(59,130,246,0.15);padding:15px;border-radius:10px;margin:10px 0;border:2px solid #3b82f6;">
+                <h3 style="color:#3b82f6;">🎣 Level 3: FISHING LAKE</h3>
+                <p>Peaceful lakeside setting. But the birds are getting aggressive!</p>
+                <p><em>🎯 Kill 25 birds | 💧 Water effects | 🦆 Ducks and geese</em></p>
+            </div>
+            
+            <div style="background:rgba(245,158,11,0.2);padding:15px;border-radius:10px;margin:10px 0;border:3px solid #f59e0b;">
+                <h3 style="color:#f59e0b;">⚠️ Level 4: STATE PARK (NO HUNTING!)</h3>
+                <p>🚫 <strong>SURVIVAL MODE!</strong> No shooting allowed in the state park! Dodge bird turds for 30 seconds!</p>
+                <p><em>⏱️ Survive 30 seconds | 💩 Heavy turd bombardment | 🏃 Move fast!</em></p>
+            </div>
+            
+            <div style="background:rgba(234,179,8,0.15);padding:15px;border-radius:10px;margin:10px 0;border:2px solid #eab308;">
+                <h3 style="color:#eab308;">🏜️ Level 5: WILD WEST DESERT</h3>
+                <p>Dusty desert landscape with cacti and tumbleweeds. The heat is on!</p>
+                <p><em>🎯 Kill 30 birds | 🌵 Desert terrain | 🦎 Desert critters</em></p>
+            </div>
+            
+            <div style="background:rgba(59,130,246,0.15);padding:15px;border-radius:10px;margin:10px 0;border:2px solid #3b82f6;">
+                <h3 style="color:#60a5fa;">🏔️ Level 6: FROZEN PEAKS</h3>
+                <p>Snow-capped mountains! Birds are even faster in the cold thin air.</p>
+                <p><em>🎯 Kill 35 birds | ❄️ Snow effects | 🦅 Mountain eagles</em></p>
+            </div>
+            
+            <div style="background:rgba(14,165,233,0.15);padding:15px;border-radius:10px;margin:10px 0;border:2px solid #0ea5e9;">
+                <h3 style="color:#0ea5e9;">🏖️ Level 7: COASTAL BEACH</h3>
+                <p>Beautiful American coastline. Seagulls are relentless!</p>
+                <p><em>🎯 Kill 40 birds | 🌊 Ocean waves | 🦀 Beach critters</em></p>
+            </div>
+            
+            <div style="background:rgba(34,197,94,0.15);padding:15px;border-radius:10px;margin:10px 0;border:2px solid #22c55e;">
+                <h3 style="color:#22c55e;">🏡 Level 8: QUIET SUBURBS</h3>
+                <p>Suburban neighborhood. Protect the community from the bird invasion!</p>
+                <p><em>🎯 Kill 45 birds | 🏠 Houses and yards | 🐕 Neighborhood dogs</em></p>
+            </div>
+            
+            <div style="background:rgba(245,158,11,0.15);padding:15px;border-radius:10px;margin:10px 0;border:2px solid #f59e0b;">
+                <h3 style="color:#f59e0b;">🤠 Level 9: WESTERN TOWN</h3>
+                <p>Old West main street! High noon showdown with the birds!</p>
+                <p><em>🎯 Kill 50 birds | 🐴 Horses | 🏛️ Saloon backdrop</em></p>
+            </div>
+            
+            <div style="background:rgba(168,85,247,0.15);padding:15px;border-radius:10px;margin:10px 0;border:2px solid #a855f7;">
+                <h3 style="color:#a855f7;">⛪ Level 10: CHURCH CAMP</h3>
+                <p>Peaceful church grounds. Use your Bible powers here!</p>
+                <p><em>🎯 Kill 30 birds | 📖 Bible boost | 👼 Angel helpers available</em></p>
+            </div>
+            
+            <div style="background:rgba(239,68,68,0.2);padding:15px;border-radius:10px;margin:10px 0;border:3px solid #ef4444;">
+                <h3 style="color:#ef4444;">🔥 Level 11: THE SWAMP</h3>
+                <p><strong>DRAIN THE SWAMP!</strong> Washington DC is corrupt! Globalist villains appear - walk into them to ARREST them!</p>
+                <p><em>🎯 Kill 60 birds | 👔 Globalists (E to arrest) | 💰 High rewards | 🔥 Antifa rioters</em></p>
+            </div>
+            
+            <div style="background:rgba(168,85,247,0.25);padding:15px;border-radius:10px;margin:10px 0;border:3px solid #a855f7;">
+                <h3 style="color:#a855f7;">👹 Level 12: WHITE HOUSE FINAL</h3>
+                <p><strong>FINAL BATTLE!</strong> The demons have invaded the White House! Only faith can defeat them - use your Bible (B key)!</p>
+                <p><em>🎯 Kill 100 birds | 👹 DEMONS (Bible required!) | ⚡ Boss battles | 🏛️ Save America!</em></p>
+            </div>
+        </section>
+        
+        <!-- ==================== PLAYABLE CHARACTERS ==================== -->
+        <section class="story-section" id="characters">
+            <h2>🦸 PLAYABLE HUNTERS</h2>
+            <p>Choose your patriot hunter! Each has unique abilities.</p>
+            
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px;margin-top:15px;">
+                <div style="background:rgba(59,130,246,0.2);padding:15px;border-radius:10px;border:2px solid #3b82f6;">
+                    <h4 style="color:#60a5fa;">🤠 BUCK</h4>
+                    <p>Classic hunter. Balanced stats. Great for beginners!</p>
+                </div>
+                <div style="background:rgba(34,197,94,0.2);padding:15px;border-radius:10px;border:2px solid #22c55e;">
+                    <h4 style="color:#22c55e;">🧔 BUBBA</h4>
+                    <p>Southern strongman. Higher health, slower speed.</p>
+                </div>
+                <div style="background:rgba(245,158,11,0.2);padding:15px;border-radius:10px;border:2px solid #f59e0b;">
+                    <h4 style="color:#f59e0b;">👨‍🌾 CLYDE</h4>
+                    <p>Farm boy. Fast and agile!</p>
+                </div>
+                <div style="background:rgba(236,72,153,0.2);padding:15px;border-radius:10px;border:2px solid #ec4899;">
+                    <h4 style="color:#ec4899;">👩 DAISY</h4>
+                    <p>Southern belle. Fast shooter!</p>
+                </div>
+                <div style="background:rgba(168,85,247,0.2);padding:15px;border-radius:10px;border:2px solid #a855f7;">
+                    <h4 style="color:#a855f7;">🎖️ GUNNER</h4>
+                    <p>Military veteran. Powerful attacks!</p>
+                </div>
+                <div style="background:rgba(239,68,68,0.2);padding:15px;border-radius:10px;border:2px solid #ef4444;">
+                    <h4 style="color:#ef4444;">🤠 JOLENE</h4>
+                    <p>Cowgirl sharpshooter. High accuracy!</p>
+                </div>
+                <div style="background:rgba(34,211,238,0.2);padding:15px;border-radius:10px;border:2px solid #22d3ee;">
+                    <h4 style="color:#22d3ee;">👩‍🔬 SIERRA</h4>
+                    <p>Tech-savvy hunter. Special gadgets!</p>
+                </div>
+                <div style="background:rgba(251,191,36,0.2);padding:15px;border-radius:10px;border:2px solid #fbbf24;">
+                    <h4 style="color:#fbbf24;">💪 TAMMY</h4>
+                    <p>Tough country girl. Extra stamina!</p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- ==================== ENEMIES ==================== -->
+        <section class="story-section" id="enemies">
+            <h2>👹 ENEMIES & VILLAINS</h2>
+            
+            <h3 style="color:#f59e0b;margin-top:20px;">🐦 BIRDS</h3>
+            <p>Basic enemies throughout all levels. They poop on you! Shoot them down!</p>
+            
+            <h3 style="color:#ef4444;margin-top:20px;">🚨 GLOBALISTS (Level 7: The Swamp)</h3>
+            <p><strong>Press E to ARREST them!</strong> These corrupt politicians must be brought to justice!</p>
+            
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:15px;margin-top:15px;">
+                <div style="background:rgba(239,68,68,0.2);padding:15px;border-radius:10px;border-left:4px solid #ef4444;">
+                    <h4 style="color:#ef4444;">💉 BILL GATES - "Syringe Pusher"</h4>
+                    <p>Points: 500 | Speed: Medium</p>
+                    <p><em>"Trust the science!"</em></p>
+                </div>
+                <div style="background:rgba(239,68,68,0.2);padding:15px;border-radius:10px;border-left:4px solid #ef4444;">
+                    <h4 style="color:#ef4444;">🕴️ BARACK OBAMA - "The Suit"</h4>
+                    <p>Points: 500 | Speed: Fast</p>
+                    <p><em>"Yes we can!"</em></p>
+                    <p>⚡ When arrested, Trump responds: "No Obama, you're a joke! It's PRAISE JESUS!"</p>
+                </div>
+                <div style="background:rgba(239,68,68,0.2);padding:15px;border-radius:10px;border-left:4px solid #ef4444;">
+                    <h4 style="color:#ef4444;">📱 HILLARY CLINTON - "Phone Addict"</h4>
+                    <p>Points: 500 | Speed: Medium</p>
+                    <p><em>"Delete those emails!"</em></p>
+                </div>
+                <div style="background:rgba(239,68,68,0.2);padding:15px;border-radius:10px;border-left:4px solid #ef4444;">
+                    <h4 style="color:#ef4444;">🎭 MARK ZUCKERBERG - "The Hoodie"</h4>
+                    <p>Points: 500 | Speed: Slow</p>
+                    <p><em>"That's misinformation!"</em></p>
+                </div>
+                <div style="background:rgba(239,68,68,0.2);padding:15px;border-radius:10px;border-left:4px solid #ef4444;">
+                    <h4 style="color:#ef4444;">🎷 BILL CLINTON - "The Saxophone"</h4>
+                    <p>Points: 600 | Speed: Fast</p>
+                    <p><em>"I did not have relations!"</em></p>
+                </div>
+                <div style="background:rgba(245,158,11,0.2);padding:15px;border-radius:10px;border-left:4px solid #f59e0b;">
+                    <h4 style="color:#f59e0b;">😴 JOE BIDEN - "Sleepy Joe"</h4>
+                    <p>Points: 700 | Speed: Very Slow (confused)</p>
+                    <p><em>"Come on man! You know the thing!"</em></p>
+                </div>
+                <div style="background:rgba(245,158,11,0.2);padding:15px;border-radius:10px;border-left:4px solid #f59e0b;">
+                    <h4 style="color:#f59e0b;">💻 HUNTER BIDEN - "Laptop Hunter"</h4>
+                    <p>Points: 800 | Speed: Fast (avoiding questions)</p>
+                    <p><em>"10% for the big guy!"</em></p>
+                </div>
+            </div>
+            
+            <h3 style="color:#a855f7;margin-top:30px;">👹 DEMONS (Level 8: White House)</h3>
+            <p><strong>Use the BIBLE (B key) to defeat them!</strong> Regular weapons don't work on demons. Only faith can defeat evil!</p>
+        </section>
+        
+        <!-- ==================== STRATEGY GUIDE ==================== -->
+        <section class="story-section" id="strategy">
+            <h2>📖 COMPLETE STRATEGY GUIDE</h2>
+            
+            <h3 style="color:#22c55e;margin-top:20px;">🎯 BEGINNER TIPS</h3>
+            <ul style="margin-left:20px;margin-top:10px;">
+                <li>Start with Buck - he's the most balanced character</li>
+                <li>Collect coins for upgrades and power-ups</li>
+                <li>Watch for dogs - they're friendly and help you!</li>
+                <li>Crouch (S/↓/C) to avoid bird turds flying overhead</li>
+                <li>Jump to get coins and avoid ground enemies</li>
+            </ul>
+            
+            <h3 style="color:#f59e0b;margin-top:20px;">⚔️ COMBAT STRATEGY</h3>
+            <ul style="margin-left:20px;margin-top:10px;">
+                <li>Space = quick fire, hold for rapid fire</li>
+                <li>Save Bibles for demons in the White House!</li>
+                <li>Use crouch to make yourself a smaller target</li>
+                <li>Prone (Z) makes you nearly invisible to flying enemies</li>
+                <li>Sprint (SHIFT) to escape danger quickly</li>
+            </ul>
+            
+            <h3 style="color:#ef4444;margin-top:20px;">🚔 ARRESTING GLOBALISTS</h3>
+            <ul style="margin-left:20px;margin-top:10px;">
+                <li>Globalists appear in Level 7 (The Swamp) and Level 8</li>
+                <li>Get close to them (within arrest range)</li>
+                <li>Press E to arrest - they'll put their hands up!</li>
+                <li>You'll see handcuffs appear and they're taken away</li>
+                <li>Big points for each arrest!</li>
+            </ul>
+            
+            <h3 style="color:#a855f7;margin-top:20px;">✝️ DEFEATING DEMONS</h3>
+            <ul style="margin-left:20px;margin-top:10px;">
+                <li>Demons ONLY appear in Level 8 (White House)</li>
+                <li>Regular ammo doesn't work on demons!</li>
+                <li>Press B to throw a Holy Bible at them</li>
+                <li>Press Y to deploy a Bible on the ground (creates safe zone)</li>
+                <li>Scripture verses appear when demons are defeated!</li>
+            </ul>
+            
+            <h3 style="color:#3b82f6;margin-top:20px;">💡 PRO TIPS</h3>
+            <ul style="margin-left:20px;margin-top:10px;">
+                <li>Press L for the Angel Menu - buy power-ups!</li>
+                <li>Press P for quick ammo purchase</li>
+                <li>Lightning (T) and Wind (G) are powerful area attacks</li>
+                <li>Stay moving - standing still makes you an easy target</li>
+                <li>Watch for tractors - green ones are friends, red ones are enemies!</li>
+            </ul>
+        </section>
+        
+        <div class="scripture-quote">
+            <p>"Train up a child in the way he should go: and when he is old, he will not depart from it."</p>
+            <span class="reference">— Proverbs 22:6</span>
+        </div>
+        
+        <!-- Why It Matters -->
+        <section class="story-section">
+            <h2>❤️ Why This Matters</h2>
+            <p>
+                We're living in a unique time. Kids have access to more content than any generation before them. 
+                They're constantly being influenced—by social media, by games, by content creators. The question isn't 
+                whether they'll be influenced. It's <em>what</em> will influence them.
+            </p>
+            <p>
+                Whack A Woke! is one small answer to that question. It's a fun, silly, slightly ridiculous game about 
+                hunting birds and dodging... well, you know. But underneath all that, it's also a vehicle for 
+                something more meaningful.
+            </p>
+            <p>
+                We're not trying to replace church or family devotions or real conversations about faith. We're just 
+                trying to plant seeds. To meet kids in their world. To make parents smile instead of stress. And maybe, 
+                just maybe, to make a small difference in a big, noisy digital world.
+            </p>
+        </section>
+        
+        <!-- Our Values -->
+        <section class="story-section">
+            <h2>🌟 What We Believe</h2>
+            <div class="values-grid">
+                <div class="value-card">
+                    <div class="value-icon">🎯</div>
+                    <h3>Fun First</h3>
+                    <p>If it's not fun, kids won't play it. We make games they actually want to play.</p>
+                </div>
+                <div class="value-card">
+                    <div class="value-icon">🌱</div>
+                    <h3>Plant Seeds</h3>
+                    <p>Faith isn't forced. It's woven naturally into the experience.</p>
+                </div>
+                <div class="value-card">
+                    <div class="value-icon">👨‍👩‍👧‍👦</div>
+                    <h3>Family Friendly</h3>
+                    <p>Content that parents can feel good about. Always.</p>
+                </div>
+                <div class="value-card">
+                    <div class="value-icon">💚</div>
+                    <h3>Healthy Gaming</h3>
+                    <p>Break reminders, wellness tips, and balance built in. Drink water, do pushups, take a walk, get sunshine!</p>
+                </div>
+                <div class="value-card">
+                    <div class="value-icon">🤝</div>
+                    <h3>Connection Over Conflict</h3>
+                    <p>Meeting kids where they are beats fighting where they're not.</p>
+                </div>
+                <div class="value-card">
+                    <div class="value-icon">😄</div>
+                    <h3>Joy & Laughter</h3>
+                    <p>A joyful heart is good medicine. We believe in fun!</p>
+                </div>
+            </div>
+        </section>
+        
+        <div class="scripture-quote">
+            <p>"A joyful heart is good medicine, but a crushed spirit dries up the bones."</p>
+            <span class="reference">— Proverbs 17:22</span>
+        </div>
+        
+        <!-- Technical Features - v44.3.0 -->
+        <section class="story-section">
+            <h2>🔧 Game Technical Features (v44.3.0)</h2>
+            <p style="color:#94a3b8;margin-bottom:15px;">
+                Our game uses cutting-edge optimizations to ensure the best experience on ALL devices:
+            </p>
+            
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:15px;margin:20px 0;">
+                <div style="background:rgba(59,130,246,0.2);padding:15px;border-radius:10px;border:1px solid #3b82f6;">
+                    <h4 style="color:#60a5fa;margin-bottom:8px;">🎮 Standardized Depth System</h4>
+                    <p style="font-size:14px;color:#cbd5e1;">All game elements render in perfect order. No visual glitches or overlapping issues!</p>
+                </div>
+                <div style="background:rgba(16,185,129,0.2);padding:15px;border-radius:10px;border:1px solid #10b981;">
+                    <h4 style="color:#34d399;margin-bottom:8px;">🔊 Sound Priority Queue</h4>
+                    <p style="font-size:14px;color:#cbd5e1;">Important sounds (voice, warnings) always play. No more audio chaos!</p>
+                </div>
+                <div style="background:rgba(139,92,246,0.2);padding:15px;border-radius:10px;border:1px solid #8b5cf6;">
+                    <h4 style="color:#a78bfa;margin-bottom:8px;">📱 Dynamic Touch Calibration</h4>
+                    <p style="font-size:14px;color:#cbd5e1;">Adapts to your device's screen density. Works perfectly on ALL phones and tablets!</p>
+                </div>
+                <div style="background:rgba(245,158,11,0.2);padding:15px;border-radius:10px;border:1px solid #f59e0b;">
+                    <h4 style="color:#fbbf24;margin-bottom:8px;">🖼️ Robust Texture Loading</h4>
+                    <p style="font-size:14px;color:#cbd5e1;">Auto-retry on network failures. No more missing sprites or broken images!</p>
+                </div>
+                <div style="background:rgba(239,68,68,0.2);padding:15px;border-radius:10px;border:1px solid #ef4444;">
+                    <h4 style="color:#f87171;margin-bottom:8px;">👹 Boss Spawn Validation</h4>
+                    <p style="font-size:14px;color:#cbd5e1;">Boss birds always spawn within visible camera view. No off-screen spawns!</p>
+                </div>
+                <div style="background:rgba(236,72,153,0.2);padding:15px;border-radius:10px;border:1px solid #ec4899;">
+                    <h4 style="color:#f472b6;margin-bottom:8px;">📲 Safe Area Support</h4>
+                    <p style="font-size:14px;color:#cbd5e1;">iPhone notch compatible. UI adapts to device bezels and camera cutouts!</p>
+                </div>
+            </div>
+            
+            <div style="background:rgba(0,255,0,0.15);padding:15px;border-radius:10px;border:1px solid #00ff00;margin-top:20px;">
+                <h4 style="color:#00ff00;margin-bottom:8px;">💉 NEW: mRNA Turd System!</h4>
+                <p style="font-size:14px;color:#cbd5e1;margin-bottom:10px;">
+                    Watch out for glowing green mRNA turds! They do <strong>2X DAMAGE</strong> but give <strong>+25 BONUS POINTS</strong> when shot!
+                </p>
+                <p style="font-size:13px;color:#94a3b8;font-style:italic;">
+                    "They're trying to jab us from the sky! Shoot it down!" - The woke birds are dropping their experimental garbage!
+                </p>
+            </div>
+            
+            <div style="background:rgba(139,0,0,0.2);padding:15px;border-radius:10px;border:1px solid #8b0000;margin-top:15px;">
+                <h4 style="color:#ff6b6b;margin-bottom:8px;">⚠️ Educational Content: WEF/NWO Exposed</h4>
+                <p style="font-size:14px;color:#cbd5e1;">
+                    Learn about the World Economic Forum, the Great Reset, digital IDs, CBDC, and the New World Order agenda - 
+                    all countered with Biblical truth! Over <strong>30 Truth vs Lies</strong> entries expose globalist deception.
+                </p>
+            </div>
+            
+            <div style="background:rgba(255,140,0,0.2);padding:15px;border-radius:10px;border:1px solid #ff8c00;margin-top:15px;">
+                <h4 style="color:#ffa500;margin-bottom:8px;">🔥 Charlie Kirk & TPUSA - Awakening a Generation!</h4>
+                <p style="font-size:14px;color:#cbd5e1;margin-bottom:10px;">
+                    <strong>Turning Point USA</strong> has proven that young Americans are HUNGRY for truth! Charlie Kirk's movement 
+                    has reached millions of millennials and Gen Z with Biblical values and American patriotism.
+                </p>
+                <ul style="font-size:13px;color:#cbd5e1;margin-left:20px;line-height:1.8;">
+                    <li>🏫 <strong>3,500+ campus chapters</strong> - Conservative voices on every campus!</li>
+                    <li>📚 <strong>Professor Watchlist</strong> - Exposing radical indoctrination in education</li>
+                    <li>🙏 <strong>TPUSA Faith</strong> - Bringing the Gospel to the next generation</li>
+                    <li>🦅 <strong>AmericaFest</strong> - Thousands gathering for God and country</li>
+                    <li>🎤 <strong>Campus speeches</strong> - Challenging leftist narratives with facts and faith</li>
+                </ul>
+                <p style="font-size:13px;color:#22c55e;margin-top:10px;font-weight:bold;">
+                    The liberal media says young people are lost to socialism - TPUSA proves them WRONG every day! 🔥
+                </p>
+                <p style="font-size:12px;color:#94a3b8;font-style:italic;margin-top:8px;">
+                    "I will pour out my Spirit on all people; your sons and daughters will prophesy" - Joel 2:28
+                </p>
+            </div>
+        </section>
+        
+        <!-- For Parents -->
+        <section class="story-section">
+            <h2>📱 A Note to Parents</h2>
+            <p>
+                We get it. The screen time battle is exhausting. The guilt of letting them play "just one more game" 
+                is real. The worry about what they're seeing and absorbing online is constant.
+            </p>
+            <p>
+                Whack A Woke! won't solve all of that. But we hope it helps—even just a little. When your kid is playing 
+                our game, you can breathe a bit easier knowing they're getting positive messages mixed in with their fun. 
+                They might even learn a Bible verse or two without realizing it.
+            </p>
+            <p>
+                And hey—the game has built-in break reminders, hydration prompts, and wellness tips. Because we care 
+                about their health, not just their high scores.
+            </p>
+            <p style="color: #ffd700; font-weight: bold; margin-top: 25px;">
+                Thank you for trusting us with your family's screen time. We don't take that lightly.
+            </p>
+        </section>
+        
+        <div class="team-note">
+            <h3>🙏 From Our Family to Yours</h3>
+            <p style="color: rgba(255,255,255,0.8);">
+                Whack A Woke! started as one dad's idea and has grown into something we hope blesses families everywhere. 
+                We're just regular people who believe that faith, fun, and family can all come together—even in a 
+                silly game about birds and turds.
+            </p>
+            <p style="color: #4ecdc4; margin-top: 15px;">
+                God bless you and your family! 💛
+            </p>
+        </div>
+        
+        <!-- ==================== WORSHIP MUSIC SLIDER ==================== -->
+        <section class="video-slider-section">
+            <h2>🎵 Featured Worship Music</h2>
+            <p>Check out these powerful worship songs that inspire our mission!</p>
+            <div class="video-slider">
+                <div class="video-card">
+                    <a href="https://www.youtube.com/watch?v=KBD18rsVJHk" target="_blank" class="video-thumb" title="Watch on YouTube">
+                        <img src="https://img.youtube.com/vi/KBD18rsVJHk/hqdefault.jpg" alt="How Great Is Our God">
+                    </a>
+                    <div class="video-info">
+                        <h3>🎤 How Great Is Our God</h3>
+                        <p>Chris Tomlin - World Edition</p>
+                    </div>
+                </div>
+                <div class="video-card">
+                    <a href="https://www.youtube.com/watch?v=0YfK7d8s98E" target="_blank" class="video-thumb" title="Watch on YouTube">
+                        <img src="https://img.youtube.com/vi/0YfK7d8s98E/hqdefault.jpg" alt="Goodness of God">
+                    </a>
+                    <div class="video-info">
+                        <h3>🎤 Goodness of God</h3>
+                        <p>Bethel Music ft. Jenn Johnson</p>
+                    </div>
+                </div>
+                <div class="video-card">
+                    <a href="https://www.youtube.com/watch?v=nQWFzMvCfLE" target="_blank" class="video-thumb" title="Watch on YouTube">
+                        <img src="https://img.youtube.com/vi/nQWFzMvCfLE/hqdefault.jpg" alt="What A Beautiful Name">
+                    </a>
+                    <div class="video-info">
+                        <h3>🎤 What A Beautiful Name</h3>
+                        <p>Hillsong Worship</p>
+                    </div>
+                </div>
+                <div class="video-card">
+                    <a href="https://www.youtube.com/watch?v=dy9nwe9_xzw" target="_blank" class="video-thumb" title="Watch on YouTube">
+                        <img src="https://img.youtube.com/vi/dy9nwe9_xzw/hqdefault.jpg" alt="Oceans">
+                    </a>
+                    <div class="video-info">
+                        <h3>🎤 Oceans (Where Feet May Fail)</h3>
+                        <p>Hillsong UNITED</p>
+                    </div>
+                </div>
+                <div class="video-card">
+                    <a href="https://www.youtube.com/watch?v=EfIJYmUSrzU" target="_blank" class="video-thumb" title="Watch on YouTube">
+                        <img src="https://img.youtube.com/vi/EfIJYmUSrzU/hqdefault.jpg" alt="Way Maker">
+                    </a>
+                    <div class="video-info">
+                        <h3>🎤 Way Maker</h3>
+                        <p>Leeland - Miracle Worker</p>
+                    </div>
+                </div>
+                <div class="video-card">
+                    <a href="https://www.youtube.com/watch?v=jBsqnS-wqeI" target="_blank" class="video-thumb" title="Watch on YouTube">
+                        <img src="https://img.youtube.com/vi/jBsqnS-wqeI/hqdefault.jpg" alt="Build My Life">
+                    </a>
+                    <div class="video-info">
+                        <h3>🎤 Build My Life</h3>
+                        <p>Passion ft. Brett Younker</p>
+                    </div>
+                </div>
+                <div class="video-card">
+                    <a href="https://www.youtube.com/watch?v=b4UYOY5kCiM" target="_blank" class="video-thumb" title="Watch on YouTube">
+                        <img src="https://img.youtube.com/vi/b4UYOY5kCiM/hqdefault.jpg" alt="Great Are You Lord">
+                    </a>
+                    <div class="video-info">
+                        <h3>🎤 Great Are You Lord</h3>
+                        <p>All Sons & Daughters</p>
+                    </div>
+                </div>
+                <div class="video-card">
+                    <a href="https://www.youtube.com/watch?v=mqjR-mLGdRA" target="_blank" class="video-thumb" title="Watch on YouTube">
+                        <img src="https://img.youtube.com/vi/mqjR-mLGdRA/hqdefault.jpg" alt="Reckless Love">
+                    </a>
+                    <div class="video-info">
+                        <h3>🎤 Reckless Love</h3>
+                        <p>Cory Asbury</p>
+                    </div>
+                </div>
+                <div class="video-card">
+                    <a href="https://www.youtube.com/watch?v=qOkImV2cJDg" target="_blank" class="video-thumb" title="Watch on YouTube">
+                        <img src="https://img.youtube.com/vi/qOkImV2cJDg/hqdefault.jpg" alt="Good Good Father">
+                    </a>
+                    <div class="video-info">
+                        <h3>🎤 Good Good Father</h3>
+                        <p>Chris Tomlin</p>
+                    </div>
+                </div>
+                <div class="video-card">
+                    <a href="https://www.youtube.com/watch?v=PYJQrjRWHu8" target="_blank" class="video-thumb" title="Watch on YouTube">
+                        <img src="https://img.youtube.com/vi/PYJQrjRWHu8/hqdefault.jpg" alt="Amazing Grace My Chains Are Gone">
+                    </a>
+                    <div class="video-info">
+                        <h3>🎤 Amazing Grace (My Chains Are Gone)</h3>
+                        <p>Chris Tomlin</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- ==================== TESTIMONIES SLIDER ==================== -->
+        <section class="video-slider-section" style="background: linear-gradient(135deg, rgba(239,68,68,0.1), rgba(249,115,22,0.1)); border-color: rgba(239,68,68,0.3);">
+            <h2>🔥 Powerful Testimonies</h2>
+            <p>Watch these incredible stories of lives transformed by Jesus Christ!</p>
+            <div class="video-slider">
+                <div class="video-card">
+                    <a href="https://www.youtube.com/watch?v=Ikxb09pyZwM" target="_blank" class="video-thumb" title="Watch on YouTube">
+                        <img src="https://img.youtube.com/vi/Ikxb09pyZwM/hqdefault.jpg" alt="Lee Strobel Testimony">
+                    </a>
+                    <div class="video-info">
+                        <h3>📖 Lee Strobel - The Case for Christ</h3>
+                        <p>Atheist Journalist Investigates Jesus</p>
+                    </div>
+                </div>
+                <div class="video-card">
+                    <a href="https://www.youtube.com/watch?v=nQ77wvjen7U" target="_blank" class="video-thumb" title="Watch on YouTube">
+                        <img src="https://img.youtube.com/vi/nQ77wvjen7U/hqdefault.jpg" alt="News Broadcaster Testimony">
+                    </a>
+                    <div class="video-info">
+                        <h3>📺 News Broadcaster Finds Jesus</h3>
+                        <p>Powerful Transformation Story</p>
+                    </div>
+                </div>
+                <div class="video-card">
+                    <a href="https://www.youtube.com/watch?v=cJc0McjBo3o" target="_blank" class="video-thumb" title="Watch on YouTube">
+                        <img src="https://img.youtube.com/vi/cJc0McjBo3o/hqdefault.jpg" alt="Finding Jesus Testimony">
+                    </a>
+                    <div class="video-info">
+                        <h3>✝️ Finding Truth in Christ</h3>
+                        <p>An Incredible Story of New Life</p>
+                    </div>
+                </div>
+                <div class="video-card">
+                    <a href="https://www.youtube.com/watch?v=4z7kWgIe-gc" target="_blank" class="video-thumb" title="Watch on YouTube">
+                        <img src="https://img.youtube.com/vi/4z7kWgIe-gc/hqdefault.jpg" alt="Kirk Cameron Testimony">
+                    </a>
+                    <div class="video-info">
+                        <h3>🎬 Kirk Cameron's Journey</h3>
+                        <p>From Teen Idol to Faith</p>
+                    </div>
+                </div>
+                <div class="video-card">
+                    <a href="https://www.youtube.com/watch?v=jQlEGdMY4wk" target="_blank" class="video-thumb" title="Watch on YouTube">
+                        <img src="https://img.youtube.com/vi/jQlEGdMY4wk/hqdefault.jpg" alt="Alice Cooper Testimony">
+                    </a>
+                    <div class="video-info">
+                        <h3>🎸 Alice Cooper's Testimony</h3>
+                        <p>Rock Legend Finds Jesus</p>
+                    </div>
+                </div>
+                <div class="video-card">
+                    <a href="https://www.youtube.com/watch?v=YPyE_p7YKLY" target="_blank" class="video-thumb" title="Watch on YouTube">
+                        <img src="https://img.youtube.com/vi/YPyE_p7YKLY/hqdefault.jpg" alt="Jim Caviezel Testimony">
+                    </a>
+                    <div class="video-info">
+                        <h3>🎬 Jim Caviezel</h3>
+                        <p>Actor Who Played Jesus Shares Faith</p>
+                    </div>
+                </div>
+                <div class="video-card">
+                    <a href="https://www.youtube.com/watch?v=QS_bRC-xtQQ" target="_blank" class="video-thumb" title="Watch on YouTube">
+                        <img src="https://img.youtube.com/vi/QS_bRC-xtQQ/hqdefault.jpg" alt="Nick Vujicic Testimony">
+                    </a>
+                    <div class="video-info">
+                        <h3>💪 Nick Vujicic</h3>
+                        <p>No Arms, No Legs, No Limits</p>
+                    </div>
+                </div>
+                <div class="video-card">
+                    <a href="https://www.youtube.com/watch?v=C_o6a81sqMU" target="_blank" class="video-thumb" title="Watch on YouTube">
+                        <img src="https://img.youtube.com/vi/C_o6a81sqMU/hqdefault.jpg" alt="Brian Head Welch Testimony">
+                    </a>
+                    <div class="video-info">
+                        <h3>🎸 Brian "Head" Welch</h3>
+                        <p>Korn Guitarist Saved from Addiction</p>
+                    </div>
+                </div>
+                <div class="video-card">
+                    <a href="https://www.youtube.com/watch?v=b3UwrEcJgsM" target="_blank" class="video-thumb" title="Watch on YouTube">
+                        <img src="https://img.youtube.com/vi/b3UwrEcJgsM/hqdefault.jpg" alt="Lecrae Testimony">
+                    </a>
+                    <div class="video-info">
+                        <h3>🎤 Lecrae's Story</h3>
+                        <p>From Streets to Salvation</p>
+                    </div>
+                </div>
+            </div>
+            <p style="text-align: center; color: #ffd700; font-style: italic; margin-top: 25px;">
+                "Therefore, if anyone is in Christ, he is a new creation. The old has passed away; behold, the new has come." — 2 Corinthians 5:17
+            </p>
+        </section>
+        
+        <!-- ==================== TRUTH & VALUES SECTION ==================== -->
+        <section class="truth-section">
+            <h2>📖 Raising Children in Truth</h2>
+            
+            <div class="truth-scripture">
+                "Train up a child in the way he should go, and when he is old he will not depart from it."<br>
+                — Proverbs 22:6
+            </div>
+            
+            <h3>🎯 Why Truth Matters</h3>
+            <p>In a world filled with confusion, our children need a solid foundation built on timeless biblical values. Today's culture often pushes narratives that contradict Scripture, leaving young minds vulnerable to deception. At Whack A Woke!, we believe entertainment can be both FUN and FAITH-BUILDING.</p>
+            
+            <div class="truth-highlight">
+                <strong>Our children deserve better.</strong> They deserve to know the truth about who they are — fearfully and wonderfully made by a loving Creator (Psalm 139:14). They deserve to understand that there IS absolute truth, and His name is Jesus (John 14:6).
+            </div>
+            
+            <h3>🛡️ Standing Against Deception</h3>
+            <p>Many schools and media outlets today are teaching children ideologies that directly contradict biblical teaching. Gender confusion, moral relativism, and anti-family narratives are being pushed on our youngest and most impressionable.</p>
+            
+            <p>As parents, grandparents, and church leaders, we have a responsibility to counter these lies with TRUTH. That's why Whack A Woke! exists — to provide entertainment that reinforces, rather than undermines, the values we hold dear.</p>
+            
+            <div class="truth-highlight">
+                <strong>We stand for:</strong><br><br>
+                ✅ Biblical truth over cultural trends<br>
+                ✅ God's design for family and marriage<br>
+                ✅ The sanctity of every human life<br>
+                ✅ Personal responsibility and character<br>
+                ✅ Love of God and love of country<br>
+                ✅ Freedom of speech and religious liberty
+            </div>
+            
+            <h3>🌟 Entertainment with Purpose</h3>
+            <p>Whack A Woke! isn't just a game — it's a mission field. Through humor, action, and adventure, we weave in messages of faith, patriotism, and biblical values. Kids (and adults!) can have fun while being reminded of what truly matters.</p>
+            
+            <p>20% of all proceeds go directly to charity to help those in need — because faith without works is dead (James 2:17).</p>
+            
+            <div class="truth-scripture">
+                "And you shall know the truth, and the truth shall make you free."<br>
+                — John 8:32
+            </div>
+        </section>
+        
+        <!-- Game Features -->
+        <section class="story-section">
+            <h2>🎮 Game Features</h2>
+            <p>
+                Whack A Woke! features exciting gameplay with multiple threats to overcome:
+            </p>
+            <div style="background:rgba(0,0,0,0.2);padding:15px;border-radius:10px;margin:15px 0;">
+                <p style="margin-bottom:8px;"><strong style="color:#ff6b6b;">🐦 Evil Birds</strong> - Shoot them down before they turd on you!</p>
+                <p style="margin-bottom:8px;"><strong style="color:#a855f7;">😈 Demons</strong> - Use the Holy Bible to defeat spiritual enemies!</p>
+                <p style="margin-bottom:8px;"><strong style="color:#ef4444;">🚜 Red Tractors</strong> - Shoot the tires (3 hits!) or use Bible to deflate!</p>
+                <p style="margin-bottom:8px;"><strong style="color:#ff6b6b;">🧱 Border Invaders</strong> - SHOOT (+50) or TACKLE (+100) - your choice!</p>
+                <p style="margin-bottom:8px;"><strong style="color:#ff0000;">🔥 Antifa Terrorists</strong> - Throw molotovs! SHOOT (+75) or TACKLE (+150)!</p>
+                <p style="margin-bottom:8px;"><strong style="color:#ff6400;">🚛 Garbage Trucks</strong> - Shoot the tires to stop illegal dumping! +100 pts!</p>
+                <p style="margin-bottom:8px;"><strong style="color:#ff6600;">🚚 Speeding Trucks</strong> - Shoot the tires before they RUN YOU OVER! +100 pts!</p>
+                <p style="margin-bottom:8px;"><strong style="color:#22c55e;">🦅 Helper Birds</strong> - Don't shoot! They're on your side!</p>
+                <p style="margin-bottom:8px;"><strong style="color:#ffd700;">✡️ The Rabbi</strong> - Divine ally with protection bubble! Shoots enemies!</p>
+                <p><strong style="color:#ffd700;">😇 Angels</strong> - Divine protection from turds and damage!</p>
+            </div>
+            <p>
+                Fight through 12 scenes from the Farm to the White House, defend America's borders, 
+                and protect President Trump from all enemies - foreign AND domestic!
+            </p>
+            <p style="color:#9333ea;font-weight:bold;margin-top:10px;">
+                🔊 TURN UP THE VOLUME! Don't miss the hilarious voice lines and spiritual messages!
+            </p>
+        </section>
+        
+        <!-- The Rabbi - Divine Ally -->
+        <section class="story-section" style="border-left-color:#ffd700;">
+            <h2>✡️ The Rabbi - Divine Protection!</h2>
+            <p>
+                The Jewish Rabbi is a divinely protected ally who fights alongside you against evil!
+            </p>
+            <div style="background:rgba(255,215,0,0.15);padding:15px;border-radius:10px;margin:15px 0;border:1px solid #ffd700;">
+                <p style="margin-bottom:8px;"><strong style="color:#4169e1;">🛡️ Divine Protection:</strong> Cannot be harmed - God's covenant!</p>
+                <p style="margin-bottom:8px;"><strong style="color:#22c55e;">🔫 Shoots Enemies:</strong> Automatically targets terrorists & woke birds</p>
+                <p style="margin-bottom:8px;"><strong style="color:#ffd700;">💬 Quotes:</strong> "Long live Israel! We're not gonna take it anymore!"</p>
+                <p style="margin-bottom:8px;"><strong style="color:#ffd700;">📖 Scripture:</strong> "I will bless those who bless you" - Genesis 12:3</p>
+                <p><strong style="color:#22c55e;">🤝 Teamwork:</strong> Hunters and Rabbi exchange encouraging comments!</p>
+            </div>
+        </section>
+        
+        <!-- Garbage Truck Enemy -->
+        <section class="story-section" style="border-left-color:#ff6400;">
+            <h2>🚛 Garbage Truck - Stop the Dumping!</h2>
+            <p>
+                Garbage trucks try to illegally dump in your country! Stop them before they ruin America!
+            </p>
+            <div style="background:rgba(255,100,0,0.15);padding:15px;border-radius:10px;margin:15px 0;border:1px solid #ff6400;">
+                <p style="margin-bottom:8px;"><strong style="color:#ff6400;">🎯 TARGET THE TIRES:</strong> 3 shots to disable!</p>
+                <p style="margin-bottom:8px;"><strong style="color:#22c55e;">✅ Stop them:</strong> +100 points!</p>
+                <p style="margin-bottom:8px;"><strong style="color:#ef4444;">❌ They dump:</strong> -50 points!</p>
+                <p><strong style="color:#ffd700;">💬 Hunter says:</strong> "We got values here! Say hello to my little friend!"</p>
+            </div>
+        </section>
+        
+        <!-- Speeding Truck Enemy -->
+        <section class="story-section" style="border-left-color:#ff6600;">
+            <h2>🚚 Reckless Driver - Stop the Speeding!</h2>
+            <p>
+                Reckless speeding trucks will RUN YOU OVER! Stop them before someone gets hurt!
+            </p>
+            <div style="background:rgba(255,102,0,0.15);padding:15px;border-radius:10px;margin:15px 0;border:1px solid #ff6600;">
+                <p style="margin-bottom:8px;"><strong style="color:#ff6600;">🎯 TARGET THE TIRES:</strong> 3 shots to disable!</p>
+                <p style="margin-bottom:8px;"><strong style="color:#22c55e;">✅ Stop them:</strong> +100 points!</p>
+                <p style="margin-bottom:8px;"><strong style="color:#ef4444;">❌ Get hit:</strong> -50 HP damage!</p>
+                <p style="margin-bottom:8px;"><strong style="color:#ff6600;">💀 Can KILL you:</strong> Just like the red tractor!</p>
+                <p><strong style="color:#ffd700;">💬 Hunter says:</strong> "Take that illegal's tires out before he kills someone!"</p>
+            </div>
+        </section>
+        
+        <!-- Border Defense & Antifa -->
+        <section class="story-section" style="border-left-color:#ff6b6b;">
+            <h2>🧱 Border Invaders & 🔥 Antifa Terrorists</h2>
+            <p>
+                Defend America from threats both foreign and domestic! Two dangerous enemy types 
+                require different tactics:
+            </p>
+            
+            <div style="background:rgba(255,107,107,0.15);padding:15px;border-radius:10px;margin:15px 0;border:1px solid #ff6b6b;">
+                <h3 style="color:#ff6b6b;margin-bottom:10px;">🧱 BORDER INVADERS (Level 2+)</h3>
+                <p style="margin-bottom:8px;"><strong style="color:#22c55e;">🔫 SHOOT them:</strong> +50 points (takes 2 hits)</p>
+                <p style="margin-bottom:8px;"><strong style="color:#ffd700;">🏈 TACKLE them:</strong> +100 points - risky but rewarding!</p>
+                <p style="margin-bottom:8px;"><strong style="color:#ffd700;">🛡️ 5 TACKLES = INVASION HALTED!</strong> +250 bonus points!</p>
+                <p><strong style="color:#ef4444;">❌ If they escape:</strong> -20 points!</p>
+            </div>
+            
+            <div style="background:rgba(255,0,0,0.15);padding:15px;border-radius:10px;margin:15px 0;border:1px solid #ff0000;">
+                <h3 style="color:#ff0000;margin-bottom:10px;">🔥 ANTIFA TERRORISTS (Level 4+)</h3>
+                <p style="margin-bottom:8px;color:#ffaaaa;font-style:italic;">⚠️ Domestic terrorists throw MOLOTOV COCKTAILS!</p>
+                <p style="margin-bottom:8px;"><strong style="color:#22c55e;">🔫 SHOOT them:</strong> +75 points (takes 3 hits)</p>
+                <p style="margin-bottom:8px;"><strong style="color:#ffd700;">🏈 TACKLE them:</strong> +150 points - very risky but huge reward!</p>
+                <p style="margin-bottom:8px;"><strong style="color:#ffaa00;">🔥 Shoot molotovs:</strong> +25 points - intercept them in the air!</p>
+                <p><strong style="color:#ef4444;">💥 Hit by molotov:</strong> -25 HP damage!</p>
+            </div>
+            
+            <p style="color:#ffd700;font-style:italic;">
+                Your hunter speaks patriotic comebacks when tackling invaders! Watch enemies fly 
+                back with hilarious reactions. Protect America from ALL threats!
+            </p>
+        </section>
+        
+        <!-- AI Voice System -->
+        <section class="story-section" style="border-left-color:#60a5fa;">
+            <h2>🎤 ElevenLabs AI Voice System</h2>
+            <p>
+                Every character in Whack A Woke! has a unique AI-generated voice powered by ElevenLabs technology:
+            </p>
+            <div style="background:rgba(0,100,255,0.1);padding:15px;border-radius:10px;margin:15px 0;">
+                <p style="margin-bottom:8px;"><strong style="color:#ffd700;">🤠 Buck</strong> - Rugged Texas cowboy voice</p>
+                <p style="margin-bottom:8px;"><strong style="color:#ff69b4;">🌸 Daisy</strong> - Young, energetic cowgirl</p>
+                <p style="margin-bottom:8px;"><strong style="color:#00ff00;">🦅 Clyde</strong> - Gruff patriot veteran</p>
+                <p style="margin-bottom:8px;"><strong style="color:#ff9999;">💅 Jolene</strong> - Southern belle sharpshooter</p>
+                <p style="margin-bottom:8px;"><strong style="color:#4a7c4e;">🎖️ Gunner</strong> - Military drill sergeant</p>
+                <p style="margin-bottom:8px;"><strong style="color:#ff4444;">💪 Sierra</strong> - CrossFit athlete warrior</p>
+                <p style="margin-bottom:8px;"><strong style="color:#996633;">🍺 Bubba</strong> - Deep southern good ole boy</p>
+                <p><strong style="color:#ffb6c1;">☕ Tammy</strong> - Tough diner waitress</p>
+            </div>
+            <p>
+                Hover over hunter cards on the main menu to hear their unique greetings! 
+                In-game, hunters speak combat lines, border defense comebacks, and victory taunts.
+            </p>
+        </section>
+        
+        <!-- Pro Strategy -->
+        <section class="story-section" style="border-left-color:#22c55e;">
+            <h2>🎯 Pro Strategy Guide</h2>
+            <div style="background:rgba(0,255,0,0.1);padding:15px;border-radius:10px;margin:15px 0;">
+                <p style="margin-bottom:8px;"><strong>🏃 Keep Moving!</strong> - Stationary targets get pooped on. Move constantly!</p>
+                <p style="margin-bottom:8px;"><strong>🧱 Border Invaders</strong> - Tackle for +100 instead of shooting for +50! Worth the risk!</p>
+                <p style="margin-bottom:8px;"><strong>🔥 Antifa Terrorists</strong> - Tackle for +150 is huge! But watch for molotovs!</p>
+                <p style="margin-bottom:8px;"><strong>🔥 Shoot Molotovs!</strong> - Intercept them in mid-air for +25 points and avoid damage!</p>
+                <p style="margin-bottom:8px;"><strong>📖 Use Bible (B) Wisely</strong> - Save it for demon swarms for mass kills!</p>
+                <p style="margin-bottom:8px;"><strong><span class="turd-emoji"></span> Shake Off Turds (Q)</strong> - Press Q immediately when hit! Turds slow you down!</p>
+                <p style="margin-bottom:8px;"><strong>🤖 Race the AI Hunters</strong> - They're competitors! Don't let bots steal your kills!</p>
+                <p style="margin-bottom:8px;"><strong>💰 Save Coins</strong> - Use Angel Shop (A) for power-ups in tough scenes!</p>
+                <p><strong>🎯 Aim for Headshots</strong> - Bonus points for precision!</p>
+            </div>
+        </section>
+        
+        <!-- Swamp Villains -->
+        <section class="story-section" style="border-left-color:#4a5d23;">
+            <h2>🐊 Drain The Swamp - Villains</h2>
+            <p>
+                Level 7 takes you to THE SWAMP! Here you'll encounter globalist villains that must be ARRESTED!
+                Press E when close to a villain to arrest them and send them to jail!
+            </p>
+            <div style="background:rgba(74,93,35,0.2);padding:15px;border-radius:10px;margin:15px 0;">
+                <p style="margin-bottom:10px;"><strong style="color:#88ccff;">💉 BILL GATES - "Syringe Pusher"</strong></p>
+                <p style="margin-left:15px;color:#aaa;margin-bottom:15px;">"Trust the science!" - Stop him and his vax agenda! Hunters will ARREST him!</p>
+                
+                <p style="margin-bottom:10px;"><strong style="color:#ff8888;">👔 BARACK OBAMA - "The Suit"</strong></p>
+                <p style="margin-left:15px;color:#aaa;margin-bottom:15px;">"Hope and change!" - When arrested says "Gosh darn, ya got me, I'm guilty! Allahu Akbar!"</p>
+                
+                <p style="margin-bottom:10px;"><strong style="color:#88ff88;">📱 HILLARY CLINTON - "Phone Addict"</strong></p>
+                <p style="margin-left:15px;color:#aaa;margin-bottom:15px;">"Delete those emails!" - Always on her phone deleting evidence!</p>
+                
+                <p style="margin-bottom:10px;"><strong style="color:#ffff88;">🧥 MARK ZUCKERBERG - "The Hoodie"</strong></p>
+                <p style="margin-left:15px;color:#aaa;margin-bottom:15px;">"That's misinformation!" - Censors everything and everyone!</p>
+                
+                <p style="margin-bottom:10px;"><strong style="color:#ffd700;">🎷 BILL CLINTON - "The Saxophone"</strong></p>
+                <p style="margin-left:15px;color:#aaa;">"I did not have relations!" - When arrested says "Oh ya got me, but I didn't do it!"</p>
+            </div>
+            <p style="color:#22c55e;font-weight:bold;">
+                Each villain has a UNIQUE voice and arrest quote! Press E to ARREST them for 500-600 points!
+            </p>
+        </section>
+        
+        <!-- The Mission -->
+        <section class="story-section" style="border-left-color:#ffd700;">
+            <h2>🦅 Our Mission: Awakening America</h2>
+            <p style="font-size:1.1em;color:#ffd700;font-style:italic;margin-bottom:15px;">
+                "Wake up, Patriots! Stand guard for God and Country!"
+            </p>
+            <p>
+                Whack A Woke! isn't just a game—it's a call to action. We created this game to awaken the 
+                youth and everyday Americans from the fog of wokism. Through humor and satire, we 
+                remind players of the values that made America great:
+            </p>
+            <div style="background:rgba(255,215,0,0.1);padding:15px;border-radius:10px;margin:15px 0;">
+                <p style="margin-bottom:8px;"><strong style="color:#ffd700;">🙏 Faith</strong> - God is our foundation. The Bible defeats demons!</p>
+                <p style="margin-bottom:8px;"><strong style="color:#ef4444;">🦅 Patriotism</strong> - Love your country. Defend its borders!</p>
+                <p style="margin-bottom:8px;"><strong style="color:#22c55e;">✝️ Truth</strong> - Reject fake news. Fight propaganda!</p>
+                <p style="margin-bottom:8px;"><strong style="color:#3b82f6;">👨‍👩‍👧‍👦 Family Values</strong> - Protect what matters most!</p>
+                <p><strong style="color:#a855f7;">💪 Personal Responsibility</strong> - You are the hunter. You defend America!</p>
+            </div>
+            <p style="color:#22c55e;font-weight:bold;margin-top:15px;">
+                Whether you're 8 or 80, it's time to stand up, speak out, and defend the truth. 
+                Play Whack A Woke! and remember what it means to be an American!
+            </p>
+            <p style="text-align:center;margin-top:20px;font-size:1.2em;color:#ffd700;">
+                🦅 God Bless America! 🦅
+            </p>
+        </section>
+        
+    </main>
+    
+    <footer style="text-align:center;padding:20px;color:#6b7280;font-size:12px;border-top:1px solid #1f2937;margin-top:20px;background:#0f172a;">
+        <div style="max-width:1280px;margin:0 auto;">
+          <div style="display:flex;justify-content:center;gap:20px;flex-wrap:wrap;margin-bottom:15px;">
+            <a href="index.html?openPrivacy=1" style="color:#22c55e;text-decoration:none;font-weight:bold;">🔒 Privacy Policy</a>
+            <span style="color:#374151;">|</span>
+            <a href="index.html?openTerms=1" style="color:#facc15;text-decoration:none;font-weight:bold;">📜 Terms & Conditions</a>
+            <span style="color:#374151;">|</span>
+            <a href="index.html?openContact=1" style="color:#9ca3af;text-decoration:none;cursor:pointer;">📧 Contact Us</a>
+          </div>
+          <p style="color:#a78bfa;font-size:11px;">✝️ 20% of proceeds support charity — James 1:27</p>
+        </div>
+    </footer>
+
+    <script src="js/portrait-fix.js?v=42.0"></script>
+    
+    <!-- VIDEO MODAL -->
+    <div id="video-modal" class="video-modal-overlay" onclick="closeVideoModal(event)">
+        <div class="video-modal-content" onclick="event.stopPropagation()">
+            <button class="video-modal-close" onclick="closeVideoModal()">&times;</button>
+            <div id="video-modal-title" class="video-modal-title"></div>
+            <iframe id="video-modal-iframe" src="" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        </div>
+    </div>
+    
+    <script>
+    // Video Modal System - Keep users on site!
+    function openVideoModal(videoId, title) {
+        const modal = document.getElementById('video-modal');
+        const iframe = document.getElementById('video-modal-iframe');
+        const titleEl = document.getElementById('video-modal-title');
+        
+        // FIX v44.3.29: Use youtube-nocookie for better embed compatibility
+        iframe.src = `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0&modestbranding=1`;
+        titleEl.textContent = title || 'Now Playing';
+        modal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+    
+    function closeVideoModal(event) {
+        if (event && event.target !== event.currentTarget) return;
+        const modal = document.getElementById('video-modal');
+        const iframe = document.getElementById('video-modal-iframe');
+        
+        iframe.src = '';
+        modal.classList.remove('active');
+        document.body.style.overflow = '';
+    }
+    
+    // Close on ESC key
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeVideoModal();
+    });
+    
+    // Convert all video cards to use modal instead of opening new tab
+    document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('.video-card').forEach(card => {
+            const link = card.querySelector('a.video-thumb');
+            if (!link) return;
+            
+            const href = link.getAttribute('href');
+            const match = href.match(/[?&]v=([^&]+)/);
+            if (!match) return;
+            
+            const videoId = match[1];
+            const title = card.querySelector('h3')?.textContent || 'Video';
+            
+            // Replace link with clickable div
+            link.removeAttribute('href');
+            link.removeAttribute('target');
+            link.style.cursor = 'pointer';
+            link.onclick = (e) => {
+                e.preventDefault();
+                openVideoModal(videoId, title);
+            };
+            
+            // Handle broken thumbnails
+            const img = link.querySelector('img');
+            if (img) {
+                img.onerror = () => {
+                    // Hide card if thumbnail doesn't load (video probably doesn't exist)
+                    card.style.display = 'none';
+                };
+            }
+        });
+    });
+    </script>
+</body>
+</html>

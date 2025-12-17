@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Conservative Truth News | BirdTurds.com</title>
+  <link rel="icon" type="image/png" href="/logo.png">
+  <meta name="description" content="Conservative Truth News - Be Awake, not A Woke! 150+ trusted sources updated continuously.">
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:#0a0a0f;min-height:100vh;color:#e2e8f0}
+    
+    /* Header */
+    header{background:linear-gradient(180deg,#111118 0%,#0a0a0f 100%);padding:20px 15px;text-align:center;border-bottom:3px solid #dc2626;position:sticky;top:0;z-index:100;backdrop-filter:blur(10px)}
+    .logo-wrap{margin-bottom:12px}
+    .logo-wrap a{display:inline-flex;align-items:center;gap:10px;text-decoration:none}
+    .logo-wrap img{height:60px;width:auto;filter:drop-shadow(0 4px 15px rgba(220,38,38,0.5))}
+    .header-title{font-size:1.5rem;font-weight:800;color:#fff;text-transform:uppercase;letter-spacing:2px;margin-bottom:6px}
+    .header-title span{color:#dc2626}
+    .header-subtitle{font-size:0.85rem;color:#f59e0b;font-weight:600}
+    
+    .stats{display:flex;justify-content:center;gap:25px;margin-top:12px;flex-wrap:wrap}
+    .stat{text-align:center}
+    .stat-num{font-size:1rem;font-weight:bold;color:#22c55e}
+    .stat-label{font-size:0.55rem;color:#64748b;text-transform:uppercase;letter-spacing:1px}
+    
+    /* Controls */
+    .controls{max-width:900px;margin:15px auto;padding:0 15px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+    .search-box{flex:1;min-width:150px;max-width:280px;padding:10px 16px;border-radius:25px;border:1px solid #334155;background:#12121a;color:#fff;font-size:13px}
+    .search-box:focus{outline:none;border-color:#dc2626;box-shadow:0 0 0 3px rgba(220,38,38,0.2)}
+    .control-btn{padding:10px 16px;border-radius:25px;border:1px solid #334155;background:transparent;color:#94a3b8;font-size:11px;cursor:pointer;transition:all 0.2s;font-weight:600}
+    .control-btn:hover{border-color:#dc2626;color:#dc2626}
+    .control-btn.listening{background:#22c55e;border-color:#22c55e;color:#fff;animation:pulse 1.5s infinite}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.7}}
+    
+    /* Date headers */
+    .date-header{background:linear-gradient(90deg,#dc2626,#b91c1c);color:#fff;padding:12px 20px;margin:20px 0 15px;border-radius:8px;font-weight:700;font-size:14px;text-transform:uppercase;letter-spacing:1px;display:flex;align-items:center;gap:10px}
+    .date-header:first-child{margin-top:0}
+    
+    /* Main content */
+    main{max-width:900px;margin:0 auto;padding:15px}
+    
+    /* News cards - WHITE BACKGROUND */
+    .news-list{display:flex;flex-direction:column;gap:14px}
+    
+    .article-card{
+      display:flex;
+      background:#ffffff;
+      border-radius:12px;
+      overflow:hidden;
+      transition:all 0.25s ease;
+      cursor:pointer;
+      box-shadow:0 2px 10px rgba(0,0,0,0.3);
+      position:relative;
+    }
+    .article-card:hover{
+      transform:translateY(-3px);
+      box-shadow:0 8px 30px rgba(0,0,0,0.4);
+    }
+    
+    /* Card image - fixed size, no stretch */
+    .card-image{
+      flex-shrink:0;
+      width:150px;
+      height:100px;
+      background:#1a1a2e;
+      position:relative;
+      overflow:hidden;
+    }
+    .card-image img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      object-position:center;
+      transition:transform 0.3s;
+    }
+    .article-card:hover .card-image img{transform:scale(1.05)}
+    
+    .card-body{flex:1;padding:12px 14px;display:flex;flex-direction:column;justify-content:center;min-width:0}
+    
+    .card-date{font-size:0.65rem;color:#6b7280;font-weight:500;margin-bottom:5px}
+    
+    /* 10 staggered title colors */
+    .card-title{font-size:0.9rem;font-weight:600;line-height:1.4;margin:0;word-wrap:break-word;transition:opacity 0.2s}
+    .article-card:hover .card-title{opacity:0.75}
+    
+    .color-0{color:#b91c1c}
+    .color-1{color:#0369a1}
+    .color-2{color:#047857}
+    .color-3{color:#7c3aed}
+    .color-4{color:#c2410c}
+    .color-5{color:#0f766e}
+    .color-6{color:#be185d}
+    .color-7{color:#1e40af}
+    .color-8{color:#92400e}
+    .color-9{color:#065f46}
+    
+    .card-actions{flex-shrink:0;display:flex;align-items:center;padding:0 10px}
+    .audio-btn{width:36px;height:36px;border-radius:50%;border:none;background:#f3f4f6;color:#6b7280;font-size:14px;cursor:pointer;transition:all 0.2s}
+    .audio-btn:hover{background:#dc2626;color:#fff;transform:scale(1.1)}
+    
+    /* Loading */
+    .loading{text-align:center;padding:50px 20px}
+    .spinner{width:36px;height:36px;border:3px solid #1e1e2a;border-top-color:#dc2626;border-radius:50%;animation:spin 0.7s linear infinite;margin:0 auto 12px}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    
+    .loading-more{text-align:center;padding:30px;color:#64748b;font-size:13px}
+    
+    /* Update indicator */
+    .update-flash{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#22c55e;color:#fff;padding:8px 20px;border-radius:20px;font-size:12px;font-weight:600;opacity:0;transition:opacity 0.3s;z-index:150;pointer-events:none}
+    .update-flash.show{opacity:1}
+    
+    /* Audio Player */
+    .audio-player{position:fixed;bottom:0;left:0;right:0;background:linear-gradient(90deg,#1a1a24,#0f0f18);padding:12px 20px;border-top:3px solid #dc2626;display:none;align-items:center;gap:15px;z-index:200}
+    .audio-player.active{display:flex}
+    .ap-btn{width:40px;height:40px;border-radius:50%;border:none;background:#dc2626;color:#fff;font-size:15px;cursor:pointer}
+    .ap-btn.skip{background:#475569}
+    .ap-info{flex:1;min-width:0}
+    .ap-title{color:#fff;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .ap-close{color:#64748b;font-size:22px;cursor:pointer;padding:5px}
+    
+    /* Footer */
+    footer{text-align:center;padding:25px;border-top:1px solid #1e1e2a;margin-top:25px}
+    footer a{color:#dc2626;text-decoration:none;font-weight:600}
+    footer p{color:#475569;font-size:11px;margin-top:8px}
+    
+    /* Mobile */
+    @media(max-width:600px){
+      header{padding:15px 10px}
+      .logo-wrap img{height:50px}
+      .header-title{font-size:1.2rem}
+      .card-image{width:110px;height:85px}
+      .card-body{padding:10px 12px}
+      .card-title{font-size:0.82rem}
+      .card-date{font-size:0.6rem}
+      .audio-btn{width:32px;height:32px;font-size:12px}
+      main{padding:10px}
+      .date-header{font-size:12px;padding:10px 16px}
+    }
+    @media(max-width:380px){
+      .card-image{width:90px;height:70px}
+      .card-title{font-size:0.78rem}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo-wrap">
+      <a href="/">
+        <img src="/logo.png" alt="BirdTurds" onerror="this.style.display='none'">
+        <span style="color:#f59e0b;font-weight:800;font-size:15px;">Whack-A-Woke!</span>
+      </a>
+    </div>
+    <h1 class="header-title">Conservative <span>Truth</span> News</h1>
+    <p class="header-subtitle">Be Awake, not A Woke! • 24/7 Live Updates</p>
+    <div class="stats">
+      <div class="stat"><div class="stat-num" id="count">0</div><div class="stat-label">Articles</div></div>
+      <div class="stat"><div class="stat-num">150+</div><div class="stat-label">Sources</div></div>
+      <div class="stat"><div class="stat-num" id="refresh">5s</div><div class="stat-label">Updates</div></div>
+    </div>
+  </header>
+  
+  <div class="controls">
+    <input type="text" class="search-box" id="search" placeholder="🔍 Search news...">
+    <button class="control-btn" id="listen-btn" onclick="toggleAutoListen()">🔊 Listen</button>
+    <button class="control-btn" onclick="loadNews(true)">↻ Refresh</button>
+    <a href="/" class="control-btn" style="text-decoration:none;">🎮 Game</a>
+  </div>
+  
+  <div class="update-flash" id="update-flash">✓ New articles!</div>
+  
+  <main>
+    <div class="loading" id="loading">
+      <div class="spinner"></div>
+      <p style="color:#64748b;font-size:12px;">Loading 150+ sources...</p>
+    </div>
+    <div class="news-list" id="news"></div>
+  </main>
+  
+  <div class="audio-player" id="player">
+    <button class="ap-btn" id="play-btn" onclick="togglePlay()">⏸</button>
+    <button class="ap-btn skip" onclick="skipToNext()">⏭</button>
+    <div class="ap-info">
+      <div class="ap-title" id="ap-title">Loading...</div>
+    </div>
+    <span class="ap-close" onclick="stopAudio()">✕</span>
+  </div>
+  
+  <footer>
+    <a href="/">← Back to BirdTurds.com</a>
+    <p>150+ Conservative Sources • Updates every 5 seconds</p>
+  </footer>
+  
+  <script>
+    // Config
+    const REFRESH_MS = 5000;
+    const BATCH_SIZE = 50;
+    
+    // State
+    let allArticles = [];
+    let displayArticles = [];
+    let seenIds = new Set();
+    let audio = null;
+    let isListening = false;
+    let currentIdx = 0;
+    let colorIndex = 0;
+    let isLoading = false;
+    let displayedCount = 0;
+    let lastFetch = 0;
+    
+    // Init
+    document.addEventListener('DOMContentLoaded', () => {
+      loadNews(false);
+      setInterval(() => { if (!isLoading) loadNews(false); }, REFRESH_MS);
+      setInterval(updateCountdown, 1000);
+      window.addEventListener('scroll', handleScroll);
+      
+      let timer;
+      document.getElementById('search').addEventListener('input', e => {
+        clearTimeout(timer);
+        timer = setTimeout(() => filterArticles(e.target.value), 200);
+      });
+    });
+    
+    function updateCountdown() {
+      const elapsed = Math.floor((Date.now() - lastFetch) / 1000);
+      const remaining = Math.max(0, 5 - elapsed);
+      document.getElementById('refresh').textContent = remaining + 's';
+    }
+    
+    function handleScroll() {
+      const scrollY = window.scrollY;
+      const windowH = window.innerHeight;
+      const docH = document.documentElement.scrollHeight;
+      
+      if (scrollY + windowH >= docH - 400) {
+        loadMoreBatch();
+      }
+    }
+    
+    async function loadNews(showFlash = false) {
+      if (isLoading) return;
+      isLoading = true;
+      lastFetch = Date.now();
+      
+      const loadingEl = document.getElementById('loading');
+      if (allArticles.length === 0) loadingEl.style.display = 'block';
+      
+      try {
+        const r = await fetch('/api/news.php?_=' + Date.now());
+        const d = await r.json();
+        
+        if (d.articles && d.articles.length > 0) {
+          let newCount = 0;
+          
+          d.articles.forEach(article => {
+            const id = hashTitle(article.title);
+            if (!seenIds.has(id)) {
+              seenIds.add(id);
+              allArticles.push({...article, id, isNew: true});
+              newCount++;
+            }
+          });
+          
+          if (newCount > 0 || displayArticles.length === 0) {
+            processArticles();
+            if (showFlash || (newCount > 0 && displayArticles.length > 50)) {
+              showUpdateFlash(newCount);
+            }
+          }
+        }
+        
+        loadingEl.style.display = 'none';
+      } catch (e) {
+        console.error('Load error:', e);
+        if (allArticles.length === 0) {
+          document.getElementById('loading').innerHTML = '<p style="color:#ef4444;">Error loading. <button onclick="loadNews(true)" style="color:#dc2626;background:none;border:none;cursor:pointer;text-decoration:underline;">Retry</button></p>';
+        }
+      }
+      
+      isLoading = false;
+    }
+    
+    function hashTitle(title) {
+      return title.toLowerCase().replace(/[^a-z0-9]/g, '').substring(0, 50);
+    }
+    
+    function showUpdateFlash(count) {
+      const flash = document.getElementById('update-flash');
+      flash.textContent = count > 0 ? `✓ ${count} new articles!` : '✓ Updated!';
+      flash.classList.add('show');
+      setTimeout(() => flash.classList.remove('show'), 2500);
+    }
+    
+    function processArticles() {
+      // Sort by timestamp (newest first)
+      displayArticles = [...allArticles].sort((a, b) => b.ts - a.ts);
+      document.getElementById('count').textContent = displayArticles.length;
+      
+      const searchVal = document.getElementById('search').value;
+      if (searchVal) {
+        filterArticles(searchVal);
+      } else {
+        render();
+      }
+    }
+    
+    function filterArticles(query) {
+      const q = (query || '').toLowerCase().trim();
+      let filtered = q 
+        ? displayArticles.filter(a => a.title.toLowerCase().includes(q) || (a.excerpt || '').toLowerCase().includes(q))
+        : displayArticles;
+      renderFiltered(filtered);
+    }
+    
+    function renderFiltered(articles) {
+      const container = document.getElementById('news');
+      container.innerHTML = '';
+      colorIndex = 0;
+      displayedCount = 0;
+      
+      if (!articles.length) {
+        container.innerHTML = '<div style="text-align:center;padding:50px;color:#64748b;">No articles found.</div>';
+        return;
+      }
+      
+      const grouped = groupByDate(articles);
+      for (const [dateKey, dayArticles] of Object.entries(grouped)) {
+        addDateHeader(container, dateKey);
+        dayArticles.forEach(article => {
+          container.appendChild(createCard(article, colorIndex++));
+          displayedCount++;
+        });
+      }
+    }
+    
+    function render() {
+      const container = document.getElementById('news');
+      container.innerHTML = '';
+      colorIndex = 0;
+      displayedCount = 0;
+      renderNextBatch();
+    }
+    
+    function renderNextBatch() {
+      const container = document.getElementById('news');
+      const start = displayedCount;
+      const batch = displayArticles.slice(start, start + BATCH_SIZE);
+      
+      if (!batch.length) return;
+      
+      const grouped = groupByDate(batch);
+      for (const [dateKey, dayArticles] of Object.entries(grouped)) {
+        // Check if header exists
+        if (!container.querySelector(`[data-date="${dateKey}"]`)) {
+          addDateHeader(container, dateKey);
+        }
+        dayArticles.forEach(article => {
+          container.appendChild(createCard(article, colorIndex++));
+          displayedCount++;
+        });
+      }
+      
+      batch.forEach(a => a.isNew = false);
+    }
+    
+    function loadMoreBatch() {
+      if (displayedCount >= displayArticles.length) return;
+      
+      const container = document.getElementById('news');
+      let loader = container.querySelector('.loading-more');
+      if (loader) return; // Already loading
+      
+      loader = document.createElement('div');
+      loader.className = 'loading-more';
+      loader.innerHTML = '<span class="spinner" style="width:20px;height:20px;display:inline-block;vertical-align:middle;margin-right:8px;"></span> Loading more...';
+      container.appendChild(loader);
+      
+      setTimeout(() => {
+        loader.remove();
+        renderNextBatch();
+      }, 800);
+    }
+    
+    function addDateHeader(container, dateKey) {
+      const header = document.createElement('div');
+      header.className = 'date-header';
+      header.dataset.date = dateKey;
+      const icon = isToday(dateKey) ? '🔴' : isYesterday(dateKey) ? '🟡' : '📅';
+      header.innerHTML = `<span>${icon}</span> ${dateKey}`;
+      container.appendChild(header);
+    }
+    
+    function groupByDate(articles) {
+      const groups = {};
+      articles.forEach(a => {
+        const key = a.date || 'Unknown';
+        if (!groups[key]) groups[key] = [];
+        groups[key].push(a);
+      });
+      return groups;
+    }
+    
+    function isToday(dateStr) {
+      const today = new Date();
+      const d = today.getDate();
+      const m = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][today.getMonth()];
+      return dateStr.includes(m) && dateStr.includes(d + '') && dateStr.includes(today.getFullYear() + '');
+    }
+    
+    function isYesterday(dateStr) {
+      const y = new Date(Date.now() - 86400000);
+      const d = y.getDate();
+      const m = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][y.getMonth()];
+      return dateStr.includes(m) && dateStr.includes(d + '') && dateStr.includes(y.getFullYear() + '');
+    }
+    
+    function createCard(article, idx) {
+      const card = document.createElement('div');
+      card.className = 'article-card';
+      card.dataset.id = article.id;
+      
+      const colorClass = 'color-' + (idx % 10);
+      const hasImage = article.image && article.image.length > 10;
+      
+      // Only show image if available - hide completely on error
+      const imageHtml = hasImage 
+        ? `<div class="card-image"><img src="${esc(article.image)}" alt="" loading="lazy" decoding="async" onerror="this.parentElement.remove();"></div>`
+        : '';
+      
+      card.innerHTML = `
+        ${imageHtml}
+        <div class="card-body">
+          <div class="card-date">${esc(article.date)}</div>
+          <h3 class="card-title ${colorClass}">${esc(article.title)}</h3>
+        </div>
+        <div class="card-actions">
+          <button class="audio-btn" onclick="playArticle('${article.id}',event)" title="Listen">🔊</button>
+        </div>
+      `;
+      
+      card.onclick = (e) => {
+        if (!e.target.closest('.audio-btn')) {
+          window.open(article.originalLink || article.link, '_blank', 'noopener');
+        }
+      };
+      
+      return card;
+    }
+    
+    // Audio functions
+    function playArticle(id, event) {
+      if (event) event.stopPropagation();
+      const article = displayArticles.find(a => a.id === id);
+      if (!article) return;
+      
+      currentIdx = displayArticles.indexOf(article);
+      speakText(article.title + '. ' + (article.excerpt || ''), article.title);
+    }
+    
+    async function speakText(text, title) {
+      stopAudio();
+      
+      document.getElementById('player').classList.add('active');
+      document.getElementById('ap-title').textContent = title;
+      document.getElementById('play-btn').textContent = '⏸';
+      
+      try {
+        const response = await fetch('/api/tts.php', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({text, type: 'rachel'})
+        });
+        
+        if (!response.ok) throw new Error('TTS failed');
+        
+        const blob = await response.blob();
+        audio = new Audio(URL.createObjectURL(blob));
+        audio.onended = () => {
+          if (isListening) skipToNext();
+          else document.getElementById('player').classList.remove('active');
+        };
+        audio.play();
+      } catch (e) {
+        console.error('TTS error:', e);
+      }
+    }
+    
+    function togglePlay() {
+      if (!audio) return;
+      if (audio.paused) { audio.play(); document.getElementById('play-btn').textContent = '⏸'; }
+      else { audio.pause(); document.getElementById('play-btn').textContent = '▶'; }
+    }
+    
+    function stopAudio() {
+      if (audio) { audio.pause(); audio.src = ''; audio = null; }
+      document.getElementById('player').classList.remove('active');
+    }
+    
+    function skipToNext() {
+      currentIdx = (currentIdx + 1) % displayArticles.length;
+      const article = displayArticles[currentIdx];
+      if (article) speakText(article.title + '. ' + (article.excerpt || ''), article.title);
+    }
+    
+    function toggleAutoListen() {
+      isListening = !isListening;
+      const btn = document.getElementById('listen-btn');
+      btn.classList.toggle('listening', isListening);
+      btn.textContent = isListening ? '🔊 ON' : '🔊 Listen';
+      
+      if (isListening && displayArticles.length > 0) {
+        const article = displayArticles[0];
+        speakText(article.title + '. ' + (article.excerpt || ''), article.title);
+      } else {
+        stopAudio();
+      }
+    }
+    
+    function esc(str) {
+      if (!str) return '';
+      return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');
+    }
+  </script>
+</body>
+</html>

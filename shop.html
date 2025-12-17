@@ -1,0 +1,1544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="/js/cache-buster.js"></script>
+  <meta charset="UTF-8" />
+  <title>Shop - Whack A Woke!</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <script src="https://js.stripe.com/v3/"></script>
+  <!-- Firebase v43.22.65: Required for purchase sync -->
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+  <script>
+    // FIX v43.22.65: Initialize Firebase with error handling
+    try {
+      const firebaseConfig = {
+        apiKey: "AIzaSyCCGrQz9Y0qobMWgkv7A9UHQUQ-n4_H2x0",
+        authDomain: "birdturds-a9e0b.firebaseapp.com",
+        projectId: "birdturds-a9e0b",
+        storageBucket: "birdturds-a9e0b.firebasestorage.app",
+        messagingSenderId: "749367634086",
+        appId: "1:749367634086:web:2ac4da95a0ed12832f6c67"
+      };
+      if (typeof firebase !== 'undefined' && (!firebase.apps || firebase.apps.length === 0)) {
+        firebase.initializeApp(firebaseConfig);
+        console.log('✅ Firebase initialized on shop page');
+      }
+    } catch(e) {
+      console.error('Firebase init error (non-fatal):', e);
+    }
+  </script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #111827 0%, #020617 55%, #000 100%);
+      color: #fff;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    #shop-container { max-width: 1200px; margin: 0 auto; }
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 20px; padding: 20px;
+      background: rgba(17,24,39,0.8); border-radius: 16px; border: 1px solid #1f2937;
+    }
+    h1 { font-size: 32px; color: #facc15; }
+    #back-btn {
+      background: linear-gradient(135deg, #6366f1, #4f46e5);
+      color: #fff; padding: 12px 24px; border-radius: 999px;
+      text-decoration: none; font-weight: 700; transition: all 0.2s;
+    }
+    #back-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(99,102,241,0.6); }
+    .products-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 24px; margin-bottom: 40px;
+    }
+    .product-card {
+      background: linear-gradient(135deg, rgba(31,41,55,0.8), rgba(17,24,39,0.9));
+      border: 1px solid #374151; border-radius: 16px; padding: 24px; transition: all 0.3s;
+      position: relative;
+    }
+    .product-card:hover { transform: translateY(-4px); border-color: #facc15; box-shadow: 0 8px 24px rgba(250,204,21,0.2); }
+    .product-card.featured { border: 2px solid #facc15; background: linear-gradient(135deg, rgba(250,204,21,0.1), rgba(17,24,39,0.9)); }
+    .product-card.owned { opacity: 0.6; }
+    .product-card.owned::after { content: "✓ OWNED"; position: absolute; top: 10px; right: 10px; background: #22c55e; color: #fff; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; }
+    .product-badge {
+      display: inline-block; background: #facc15; color: #000;
+      padding: 4px 12px; border-radius: 999px; font-size: 11px;
+      font-weight: 700; text-transform: uppercase; margin-bottom: 12px;
+    }
+    .product-badge.ultimate { background: linear-gradient(135deg, #a855f7, #6366f1); color: #fff; }
+    .product-badge.whale { background: linear-gradient(135deg, #3b82f6, #06b6d4); color: #fff; }
+    .product-card h3 { font-size: 20px; margin-bottom: 8px; color: #facc15; }
+    .product-card .price { font-size: 28px; font-weight: 700; color: #22c55e; margin: 12px 0; }
+    .product-card .description { color: #9ca3af; line-height: 1.6; margin-bottom: 16px; font-size: 14px; }
+    .product-card ul { list-style: none; margin: 16px 0; }
+    .product-card li { padding: 6px 0; color: #d1d5db; font-size: 14px; }
+    .product-card li:before { content: "✓ "; color: #22c55e; font-weight: 700; margin-right: 8px; }
+    .buy-btn {
+      width: 100%; background: linear-gradient(135deg, #facc15, #f59e0b);
+      color: #000; border: none; padding: 14px 24px; border-radius: 999px;
+      font-size: 16px; font-weight: 700; cursor: pointer; transition: all 0.2s; margin-top: 16px;
+    }
+    .buy-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(250,204,21,0.6); }
+    .buy-btn:disabled { background: #4b5563; cursor: not-allowed; transform: none; box-shadow: none; }
+    
+    /* Checkout Modal */
+    #checkout-overlay {
+      display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.9); z-index: 50000;
+      justify-content: center; align-items: center;
+    }
+    #checkout-modal {
+      background: #fff; border-radius: 16px; width: 95%; max-width: 500px;
+      max-height: 90vh; overflow: hidden; position: relative;
+    }
+    #checkout-header {
+      background: linear-gradient(135deg, #facc15, #f59e0b);
+      padding: 16px 20px; display: flex; justify-content: space-between; align-items: center;
+    }
+    #checkout-header h2 { color: #000; font-size: 18px; margin: 0; }
+    #close-checkout {
+      background: rgba(0,0,0,0.2); border: none; color: #000; width: 32px; height: 32px;
+      border-radius: 50%; font-size: 20px; cursor: pointer;
+    }
+    #checkout-container { min-height: 400px; }
+    
+    #checkout-message {
+      position: fixed; top: 20px; right: 20px; padding: 16px 24px; border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3); z-index: 60000; display: none; font-weight: 600;
+    }
+    #checkout-message.success { background: rgba(34,197,94,0.95); color: #fff; }
+    #checkout-message.error { background: rgba(239,68,68,0.95); color: #fff; }
+    
+    .section-title { font-size: 24px; color: #facc15; margin: 40px 0 20px 0; padding-bottom: 10px; border-bottom: 2px solid #374151; }
+    
+    #coin-display {
+      background: linear-gradient(135deg, #facc15, #f59e0b);
+      color: #000; padding: 8px 16px; border-radius: 999px; font-weight: 700;
+    }
+    
+    /* ===== BIG BUY ADDONS BUTTON ===== */
+    .mega-addons-btn {
+      display: block; width: 100%; max-width: 700px; margin: 0 auto 30px;
+      padding: 30px 50px; background: linear-gradient(135deg, #22c55e, #16a34a);
+      border: 4px solid #4ade80; border-radius: 25px; color: #fff;
+      font-size: 28px; font-weight: 800; cursor: pointer; transition: all 0.3s;
+      box-shadow: 0 10px 40px rgba(34,197,94,0.5); animation: pulse-glow 2s infinite;
+      text-align: center;
+    }
+    .mega-addons-btn:hover {
+      transform: translateY(-5px) scale(1.02);
+      box-shadow: 0 15px 50px rgba(34,197,94,0.7);
+    }
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 10px 40px rgba(34,197,94,0.5); }
+      50% { box-shadow: 0 10px 60px rgba(34,197,94,0.8), 0 0 20px rgba(34,197,94,0.4); }
+    }
+    .mega-addons-btn .arrow { display: block; font-size: 20px; margin-top: 5px; animation: bounce 1s infinite; }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(5px); }
+    }
+    
+    /* ===== ADDONS STORE SECTION ===== */
+    .addons-tabs {
+      display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 25px;
+    }
+    .addon-tab {
+      padding: 14px 24px; background: rgba(55,65,81,0.8); border: 2px solid #4b5563;
+      border-radius: 12px; color: #9ca3af; font-weight: 600; font-size: 15px;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .addon-tab:hover { background: rgba(75,85,99,0.8); border-color: #6b7280; }
+    .addon-tab.active {
+      background: linear-gradient(135deg, #facc15, #f59e0b);
+      border-color: #facc15; color: #000;
+    }
+    
+    .addons-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px; margin-bottom: 30px;
+    }
+    .addon-card {
+      background: linear-gradient(135deg, rgba(31,41,55,0.95), rgba(17,24,39,0.98));
+      border: 2px solid #374151; border-radius: 14px; padding: 18px; transition: all 0.2s;
+    }
+    .addon-card:hover { border-color: #facc15; transform: translateY(-3px); box-shadow: 0 8px 25px rgba(250,204,21,0.15); }
+    .addon-card.owned { opacity: 0.5; border-color: #22c55e; }
+    .addon-card h4 { color: #facc15; font-size: 16px; margin-bottom: 8px; }
+    .addon-card .addon-desc { color: #9ca3af; font-size: 13px; margin-bottom: 12px; line-height: 1.4; }
+    .addon-card .addon-price { display: flex; align-items: center; justify-content: space-between; }
+    .addon-card .cost { color: #fbbf24; font-weight: 700; font-size: 16px; }
+    .addon-buy-btn {
+      background: linear-gradient(135deg, #22c55e, #16a34a); color: #fff; border: none;
+      padding: 10px 20px; border-radius: 10px; font-size: 14px; font-weight: 700;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .addon-buy-btn:hover { transform: scale(1.05); box-shadow: 0 4px 15px rgba(34,197,94,0.4); }
+    .addon-buy-btn:disabled { background: #4b5563; cursor: not-allowed; transform: none; }
+    .addon-buy-btn.need-coins { background: linear-gradient(135deg, #ef4444, #dc2626); }
+    
+    @media (max-width: 768px) { 
+      h1 { font-size: 24px; } 
+      .products-grid { grid-template-columns: 1fr; }
+      .addons-grid { grid-template-columns: 1fr 1fr; }
+      header { flex-direction: column; gap: 16px; text-align: center; }
+      .mega-addons-btn { font-size: 20px; padding: 22px 30px; }
+      .addon-tab { padding: 10px 16px; font-size: 13px; }
+    }
+    @media (max-width: 500px) { .addons-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<div id="shop-container">
+  <header>
+    <div style="display:flex;align-items:center;gap:15px;flex-wrap:wrap;justify-content:center;">
+      <a href="/"><img src="/logo.png" alt="BirdTurds" style="height:60px;width:auto;filter:drop-shadow(0 2px 8px rgba(250,204,21,0.4));" onerror="this.style.display='none'"></a>
+      <div>
+        <h1 style="margin:0;font-size:28px;">🛒 Whack-A-Woke! Shop</h1>
+        <p style="margin:4px 0 0 0;font-size:12px;color:#f59e0b;letter-spacing:1px;">BirdTurds.com - Be Awake, not A Woke!</p>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:center;">
+      <div id="coin-display">💰 <span id="coin-count">0</span> TurdCoins</div>
+      <a href="/index.html" id="back-btn">← Back to Menu</a>
+    </div>
+  </header>
+
+  <!-- ===== DONATE SECTION ===== -->
+  <div id="donate-section" style="max-width:800px;margin:30px auto;padding:0 20px;">
+    <div style="background:linear-gradient(135deg,rgba(236,72,153,0.2),rgba(219,39,119,0.15));border:4px solid #ec4899;border-radius:20px;padding:30px;text-align:center;box-shadow:0 8px 30px rgba(236,72,153,0.3);">
+      <div style="font-size:48px;margin-bottom:15px;">❤️</div>
+      <h2 style="color:#ec4899;font-size:28px;margin-bottom:10px;">Support BirdTurds!</h2>
+      <p style="color:#f9a8d4;font-size:16px;line-height:1.6;margin-bottom:20px;">
+        Help us stay online and keep making awesome content!<br>
+        <strong>All donation amounts are greatly appreciated!</strong>
+      </p>
+      <button class="buy-btn" onclick="openCheckout('donate')" style="background:linear-gradient(135deg,#ec4899,#db2777);font-size:18px;padding:16px 40px;max-width:300px;">
+        ❤️ Make a Donation
+      </button>
+      <p style="color:#9ca3af;font-size:12px;margin-top:15px;">Donations help cover server costs, development, and new features!</p>
+    </div>
+  </div>
+
+  <!-- ===== BIG BUY ADDONS BUTTON ===== -->
+  <button class="mega-addons-btn" onclick="scrollToAddons()">
+    🎮 BUY ADDONS WITH YOUR COINS! 🛒
+    <span class="arrow">⬇️ SCROLL DOWN ⬇️</span>
+  </button>
+
+  <h2 class="section-title">💰 Buy TurdCoins (Real Money)</h2>
+  <div class="products-grid">
+    <div class="product-card" data-pack="starter">
+      <span class="product-badge">Starter</span>
+      <h3>🪙 Starter Pack</h3>
+      <div class="price">$0.99</div>
+      <p class="description">Get started with some coins!</p>
+      <ul><li>100 TurdCoins</li><li>Perfect for beginners</li></ul>
+      <button class="buy-btn" onclick="openCheckout('starter')">Buy Now</button>
+    </div>
+    <div class="product-card" data-pack="bucket">
+      <span class="product-badge">Popular</span>
+      <h3>🪣 Coin Bucket</h3>
+      <div class="price">$4.99</div>
+      <p class="description">A nice bucket of coins!</p>
+      <ul><li>600 TurdCoins</li><li>Best value starter</li></ul>
+      <button class="buy-btn" onclick="openCheckout('bucket')">Buy Now</button>
+    </div>
+    <div class="product-card" data-pack="mega">
+      <span class="product-badge">Best Value</span>
+      <h3>💎 Mega Turd</h3>
+      <div class="price">$9.99</div>
+      <p class="description">Mega coins for mega players!</p>
+      <ul><li>1,500 TurdCoins</li><li>50% bonus coins</li></ul>
+      <button class="buy-btn" onclick="openCheckout('mega')">Buy Now</button>
+    </div>
+    <div class="product-card featured" data-pack="monster">
+      <span class="product-badge">🔥 Hot Deal</span>
+      <h3>👹 Monster Load</h3>
+      <div class="price">$19.99</div>
+      <p class="description">Massive coin injection!</p>
+      <ul><li>4,000 TurdCoins</li><li>100% bonus coins</li><li>Exclusive badge</li></ul>
+      <button class="buy-btn" onclick="openCheckout('monster')">Buy Now</button>
+    </div>
+  </div>
+
+  <h2 class="section-title">👑 Ultra Packs</h2>
+  <div class="products-grid">
+    <div class="product-card" data-pack="whale">
+      <span class="product-badge whale">🐋 Whale</span>
+      <h3>🐋 Whale Turd Ultra</h3>
+      <div class="price">$49.99</div>
+      <p class="description">For serious turd hunters!</p>
+      <ul><li>12,000 TurdCoins</li><li>All weapons unlocked</li><li>Exclusive whale skin</li><li>VIP badge</li></ul>
+      <button class="buy-btn" onclick="openCheckout('whale')">Buy Now</button>
+    </div>
+    <div class="product-card featured" data-pack="king">
+      <span class="product-badge ultimate">👑 Ultimate</span>
+      <h3>👑 King Turd Ultra</h3>
+      <div class="price">$99.99</div>
+      <p class="description">The ULTIMATE package!</p>
+      <ul><li>30,000 TurdCoins</li><li>ALL items unlocked</li><li>Exclusive King Crown</li><li>Lifetime VIP</li><li>Ad-free forever</li></ul>
+      <button class="buy-btn" onclick="openCheckout('king')">Buy Now</button>
+    </div>
+  </div>
+
+  <h2 class="section-title">✨ Extras & Apps</h2>
+  <div class="products-grid">
+    <div class="product-card" data-pack="removeads">
+      <span class="product-badge">🚫 No Ads</span>
+      <h3>🚫 Remove Ads</h3>
+      <div class="price">$0.99<span style="font-size:12px;color:#9ca3af;">/month</span></div>
+      <p class="description">Ad-free gameplay subscription!</p>
+      <ul><li>No banner ads</li><li>No video ads</li><li>No interruptions</li><li>Cancel anytime</li></ul>
+      <button class="buy-btn" onclick="openCheckout('removeads')">Subscribe</button>
+    </div>
+    
+    <div class="product-card" data-pack="faithtime" style="border-color:#a855f7;">
+      <span class="product-badge" style="background:linear-gradient(135deg,#a855f7,#7c3aed);">📱 App</span>
+      <h3>📱 FaithTime Manager Pro</h3>
+      <div class="price">$0.99<span style="font-size:12px;color:#9ca3af;">/device</span></div>
+      <p class="description">Bible study & prayer scheduler!</p>
+      <ul><li>📖 Daily devotional tracker</li><li>⏰ Prayer reminders</li><li>📅 Bible reading plans</li><li>✝️ One device license</li></ul>
+      <button class="buy-btn" onclick="openCheckout('faithtime')" style="background:linear-gradient(135deg,#a855f7,#7c3aed);">Buy License - $0.99</button>
+    </div>
+    
+    <div class="product-card" style="border-color:#0ea5e9;">
+      <span class="product-badge" style="background:linear-gradient(135deg,#0ea5e9,#0284c7);">🛡️ Partner</span>
+      <h3>🛡️ GermProof™ Silver Spray</h3>
+      <div class="price" style="color:#0ea5e9;">External Product</div>
+      <p class="description" style="font-style:italic;">"Nature's Antimicrobial Shield!"</p>
+      <ul><li>🎮 Perfect for gamers</li><li>✨ Heals cuts & bug bites</li><li>👨‍👩‍👧‍👦 Safe for families</li><li>🇺🇸 Made in USA</li></ul>
+      <a href="https://germproof.com/germproof-chelated-silver-spray" target="_blank" class="buy-btn" style="display:block;text-align:center;text-decoration:none;background:linear-gradient(135deg,#0ea5e9,#0284c7);">Shop GermProof →</a>
+    </div>
+  </div>
+</div>
+
+<!-- ===== GERMPROOF FEATURED BANNER ===== -->
+<div style="max-width:1200px;margin:40px auto;padding:0 20px;">
+  <div style="background:linear-gradient(135deg,#e0f2fe 0%,#bae6fd 40%,#7dd3fc 100%);border:4px solid #0369a1;border-radius:20px;padding:30px;box-shadow:0 8px 30px rgba(3,105,161,0.3);">
+    <a href="https://germproof.com/germproof-chelated-silver-spray" target="_blank" style="display:flex;align-items:center;justify-content:center;gap:30px;text-decoration:none;flex-wrap:wrap;">
+      <img src="/germproof-logo.gif" alt="GermProof" style="height:80px;width:auto;" onerror="this.outerHTML='<div style=\'font-size:60px;\'>🛡️</div>'">
+      <div style="text-align:left;max-width:500px;">
+        <div style="font-weight:800;font-size:24px;color:#0369a1;margin-bottom:5px;">GermProof™ Chelated Silver Spray</div>
+        <div style="font-size:16px;color:#0c4a6e;font-style:italic;margin-bottom:10px;">"Nature's Antimicrobial Shield!"</div>
+        <div style="font-size:14px;color:#075985;line-height:1.6;">
+          <strong>🎮 GAMERS:</strong> Spray on hands, phones, controllers & devices!<br>
+          <strong>✨ HEALS:</strong> Cuts, bug bites (itching GONE!), sunburn & more!
+        </div>
+      </div>
+      <div style="text-align:center;">
+        <span style="display:inline-block;background:linear-gradient(135deg,#0369a1,#0284c7);color:#fff;padding:18px 35px;border-radius:999px;font-size:18px;font-weight:700;box-shadow:0 6px 20px rgba(3,105,161,0.4);">SHOP NOW →</span>
+        <div style="color:#0c4a6e;font-size:12px;margin-top:8px;">Trusted by gamers & families nationwide</div>
+      </div>
+    </a>
+  </div>
+</div>
+
+<!-- ===== ADDONS STORE SECTION ===== -->
+<div id="addons-section" style="max-width:1200px;margin:50px auto;padding:0 20px;">
+  <div style="background:linear-gradient(135deg,rgba(34,197,94,0.2),rgba(22,163,74,0.15));border:4px solid #22c55e;border-radius:30px;padding:35px;">
+    <div style="text-align:center;margin-bottom:30px;">
+      <h2 style="color:#22c55e;font-size:32px;margin-bottom:12px;">🎮 ADDONS STORE 🛒</h2>
+      <p style="color:#d1d5db;font-size:16px;">Spend your TurdCoins on upgrades, weapons, vehicles & more!</p>
+      <p style="color:#fbbf24;font-size:22px;font-weight:700;margin-top:15px;background:rgba(0,0,0,0.3);display:inline-block;padding:10px 25px;border-radius:15px;">
+        💰 Your Balance: <span id="addon-coin-count">0</span> TurdCoins
+      </p>
+    </div>
+    
+    <!-- Tabs -->
+    <div class="addons-tabs">
+      <button class="addon-tab active" onclick="showAddonTab('upgrades', this)">⚡ Upgrades</button>
+      <button class="addon-tab" onclick="showAddonTab('weapons', this)">🔫 Weapons</button>
+      <button class="addon-tab" onclick="showAddonTab('vehicles', this)">🚗 Vehicles</button>
+      <button class="addon-tab" onclick="showAddonTab('birds', this)">🦅 Birds</button>
+      <button class="addon-tab" onclick="showAddonTab('skins', this)">👤 Skins</button>
+      <button class="addon-tab" onclick="showAddonTab('consumables', this)">🎁 Items</button>
+      <button class="addon-tab" onclick="showAddonTab('apps', this)" style="background:linear-gradient(135deg,rgba(168,85,247,0.3),rgba(99,102,241,0.3));border-color:#a855f7;">📱 Apps</button>
+    </div>
+    
+    <!-- Items Grid -->
+    <div id="addons-grid" class="addons-grid"></div>
+  </div>
+</div>
+
+<!-- Charity Box -->
+<div style="max-width:1200px;margin:40px auto;padding:0 20px;">
+  <div style="background:linear-gradient(135deg,rgba(147,51,234,0.2),rgba(79,70,229,0.2));border:2px solid rgba(147,51,234,0.5);border-radius:20px;padding:30px;text-align:center;">
+    <div style="font-size:48px;margin-bottom:15px;">✝️ 💜 🙏</div>
+    <h2 style="color:#c084fc;font-size:24px;margin-bottom:15px;">20% Goes to Charity!</h2>
+    <p style="color:#e5e7eb;">Every purchase helps support those in need.<br><span style="color:#a78bfa;font-size:14px;">— James 1:27</span></p>
+  </div>
+</div>
+
+<!-- Checkout Modal -->
+<div id="checkout-overlay">
+  <div id="checkout-modal">
+    <div id="checkout-header">
+      <h2>🛒 Secure Checkout</h2>
+      <button id="close-checkout" onclick="closeCheckout()">✕</button>
+    </div>
+    <div id="checkout-container"></div>
+  </div>
+</div>
+<div id="checkout-message"></div>
+
+<script>
+// ===== PRODUCTS (Real Money) =====
+const PRODUCTS = {
+  starter:   { priceId: "price_1SXgaLFDHekJoy7rOaqAaOyH", coins: 100, items: [] },
+  bucket:    { priceId: "price_1SXgbbFDHekJoy7rDSAq9JFU", coins: 600, items: [] },
+  mega:      { priceId: "price_1SXgd1FDHekJoy7rBHGDPNGD", coins: 1500, items: [] },
+  monster:   { priceId: "price_1SXgeSFDHekJoy7rAlWE7noZ", coins: 4000, items: ['monster_badge'] },
+  whale:     { priceId: "price_1SXgkWFDHekJoy7rBjRab4Sn", coins: 12000, items: ['all_weapons','whale_skin','vip_badge'] },
+  king:      { priceId: "price_1SXgmJFDHekJoy7rAgnCTKLb", coins: 30000, items: ['all_items','king_crown','vip_lifetime','no_ads'] },
+  removeads: { priceId: "price_1SXqxiFDHekJoy7rz4qVhgaN", coins: 0, items: ['no_ads'] },
+  faithtime: { priceId: "price_1Sd6d4FDHekJoy7rKJ1ecKCY", coins: 0, items: ['faithtime_app'], isSubscription: false }, // $0.99 per device
+  donate:    { priceId: "price_1SetHFFDHekJoy7rqzDJQGj3", coins: 0, items: [], isDonation: true }
+};
+
+// ===== ADDONS STORE ITEMS =====
+const storeItems = {
+  upgrades: [
+    {id:'fire_rate_2',name:'🔥 Rapid Fire I',desc:'+25% fire rate',cost:500},
+    {id:'fire_rate_3',name:'🔥🔥 Rapid Fire II',desc:'+50% fire rate',cost:1500},
+    {id:'fire_rate_4',name:'🔥🔥🔥 Rapid Fire III',desc:'+100% fire rate',cost:4000},
+    {id:'damage_2',name:'💥 Power Shot I',desc:'+25% damage',cost:800},
+    {id:'damage_3',name:'💥💥 Power Shot II',desc:'+50% damage',cost:2000},
+    {id:'damage_4',name:'💥💥💥 Power Shot III',desc:'+100% damage',cost:5000},
+    {id:'armor_1',name:'🛡️ Turd Shield I',desc:'-15% turd damage',cost:600},
+    {id:'armor_2',name:'🛡️🛡️ Turd Shield II',desc:'-30% turd damage',cost:1800},
+    {id:'armor_3',name:'🛡️🛡️🛡️ Turd Shield III',desc:'-50% turd damage',cost:4500},
+    {id:'ammo_1',name:'📦 Ammo Pack I',desc:'+30 max ammo',cost:400},
+    {id:'ammo_2',name:'📦📦 Ammo Pack II',desc:'+60 max ammo',cost:1200},
+    {id:'ammo_3',name:'📦📦📦 Ammo Pack III',desc:'+120 max ammo',cost:3000},
+    {id:'coin_2x',name:'💰 Coin Boost',desc:'2x coin drops',cost:3000},
+    {id:'coin_3x',name:'💰💰 Mega Coin Boost',desc:'3x coin drops',cost:8000},
+    {id:'magnet',name:'🧲 Coin Magnet',desc:'Auto-collect nearby coins',cost:5000},
+    {id:'lucky',name:'🍀 Lucky Charm',desc:'+20% rare bird spawns',cost:6000},
+  ],
+  weapons: [
+    {id:'handgun',name:'🔫 9mm Handgun',desc:'Fast reload sidearm, 15 shots',cost:1000},
+    {id:'revolver',name:'🔫 .44 Magnum',desc:'Powerful 6-shooter, 2x damage',cost:2500},
+    {id:'deagle',name:'🔫 Desert Eagle',desc:'Hand cannon, 2.5x damage',cost:4000},
+    {id:'shotgun_410',name:'💥 .410 Shotgun',desc:'3-pellet spread',cost:3500},
+    {id:'shotgun_20',name:'💥 20 Gauge Shotgun',desc:'5-pellet spread',cost:5000},
+    {id:'shotgun_12',name:'💥 12 Gauge Shotgun',desc:'8-pellet spread, devastating',cost:8000},
+    {id:'pump_action',name:'💥 Pump-Action 12ga',desc:'Powerful, slow reload',cost:10000},
+    {id:'auto_shotgun',name:'💥 Auto Shotgun',desc:'Semi-auto beast',cost:18000},
+    {id:'machinegun',name:'⚡ M249 SAW',desc:'Full auto, 200 rounds',cost:15000},
+    {id:'minigun',name:'⚡ Minigun',desc:'6-barrel, 1000 rounds',cost:35000},
+    {id:'sniper',name:'🎯 .308 Sniper',desc:'3x damage, 10x scope',cost:12000},
+    {id:'barrett',name:'🎯 Barrett .50 Cal',desc:'5x damage, BEST vs bosses!',cost:30000},
+    {id:'bazooka',name:'🚀 Bazooka',desc:'Massive AOE, 3x vs bosses!',cost:40000},
+    {id:'rocketlauncher',name:'🚀 RPG-7',desc:'Explosive rocket, AOE',cost:25000},
+  ],
+  vehicles: [
+    {id:'dirtbike',name:'🏍️ Dirt Bike',desc:'Fast, agile, shoot while riding!',cost:8000},
+    {id:'atv',name:'🏍️ ATV Quad',desc:'Off-road beast, stable aim',cost:12000},
+    {id:'truck',name:'🛻 Hunting Truck',desc:'Armor plating, gun mount',cost:25000},
+    {id:'jeep',name:'🚙 Military Jeep',desc:'Fast, armored, .50 cal',cost:40000},
+    {id:'tank',name:'🔰 Mini Tank',desc:'Heavy armor, cannon',cost:75000},
+    {id:'helicopter',name:'🚁 Attack Heli',desc:'Fly above turds!',cost:150000},
+  ],
+  birds: [
+    {id:'boss_summon_free',name:'🦖 FREE Boss Summon',desc:'Summon 1 random boss (FREE once!)',cost:0,consumable:true,oneTime:true},
+    {id:'boss_pterodactyl',name:'🦖 Summon Pterodactyl',desc:'100 pts + 25 coins!',cost:500,consumable:true},
+    {id:'boss_phoenix',name:'🔥 Summon Phoenix',desc:'150 pts + 50 coins!',cost:1000,consumable:true},
+    {id:'boss_thunderbird',name:'⚡ Summon Thunderbird',desc:'300 pts + 75 coins!',cost:2000,consumable:true},
+    {id:'boss_dragon',name:'🐉 Summon Dragon',desc:'500 pts + 100 coins!',cost:5000,consumable:true},
+    {id:'extra_eagle',name:'🦅 Extra Bald Eagle',desc:'+1 helper eagle',cost:10000},
+    {id:'golden_eagle',name:'🦅 Golden Eagle Pack',desc:'+2 golden eagles',cost:18000},
+    {id:'falcon',name:'🦅 Peregrine Falcon',desc:'Fastest helper',cost:25000},
+    {id:'owl_helper',name:'🦉 Night Owl Helper',desc:'Active in night scenes',cost:15000},
+  ],
+  skins: [
+    {id:'skin_camo',name:'🌲 Camo Hunter',desc:'Forest camo - harder to spot!',cost:2000},
+    {id:'skin_winter',name:'❄️ Winter Hunter',desc:'Snow camo - +10% snow damage',cost:3500},
+    {id:'skin_desert',name:'🏜️ Desert Ranger',desc:'Desert camo - faster',cost:3500},
+    {id:'skin_tactical',name:'🎖️ Tactical Operator',desc:'Black ops - +15% fire rate',cost:8000},
+    {id:'skin_armor_light',name:'🛡️ Light Armor',desc:'Kevlar - 15% less damage',cost:12000},
+    {id:'skin_armor_heavy',name:'🛡️🛡️ Heavy Armor',desc:'Full armor - 30% less damage',cost:25000},
+    {id:'skin_hazmat',name:'☢️ Hazmat Suit',desc:'Immune to toxic turds',cost:15000},
+    {id:'skin_gold',name:'👑 Golden Hunter',desc:'+25% coin drops',cost:50000},
+    {id:'skin_legendary',name:'🔥 Legendary Hunter',desc:'All bonuses! +10% everything',cost:100000},
+  ],
+  consumables: [
+    {id:'sturdy_hat',name:'🎩 Sturdy Hat',desc:'Blocks turds 45 sec',cost:800,consumable:true},
+    {id:'sturdy_hat_xl',name:'🎩🎩 ULTRA Hat',desc:'Blocks turds 90 sec',cost:1500,consumable:true},
+    {id:'ammo_refill',name:'🔄 Ammo Refill',desc:'Refill all ammo',cost:100,consumable:true},
+    {id:'health_pack',name:'❤️ Health Pack',desc:'+50 health',cost:200,consumable:true},
+    {id:'full_heal',name:'❤️❤️ Full Heal',desc:'100% health',cost:500,consumable:true},
+    {id:'shield_temp',name:'🌟 Invincibility',desc:'10 sec immunity',cost:500,consumable:true},
+    {id:'shield_long',name:'🌟🌟 Extended Shield',desc:'30 sec immunity',cost:1200,consumable:true},
+    {id:'double_points',name:'⭐ Double Points',desc:'30 sec 2x score',cost:300,consumable:true},
+    {id:'triple_points',name:'⭐⭐ Triple Points',desc:'30 sec 3x score',cost:800,consumable:true},
+    {id:'slow_motion',name:'⏱️ Slow-Mo',desc:'15 sec slow birds',cost:400,consumable:true},
+    {id:'freeze',name:'❄️ Time Freeze',desc:'Freeze birds 10 sec',cost:600,consumable:true},
+    {id:'airstrike',name:'✈️ Airstrike',desc:'Bomb all birds',cost:2000,consumable:true},
+    {id:'nuke',name:'☢️ Tactical Nuke',desc:'Clear entire screen!',cost:5000,consumable:true},
+  ],
+  apps: [
+    {
+      id:'app_time_manager',
+      name:'📱 FaithTime Manager Pro',
+      desc:'STANDALONE downloadable wellness app! Track screen time, get scripture reminders, healthy living nudges & more. $0.99 per device - ONE device license.',
+      priceId: 'price_1Sd6d4FDHekJoy7rKJ1ecKCY', // FaithTime $0.99 per device (one-time)
+      priceDisplay: '$0.99/device',
+      isApp: true,
+      isSubscription: false, // Changed to one-time per device
+      useStripe: true,
+      features:[
+        '⏰ Smart Screen Time Tracking',
+        '📖 Daily Scripture Notifications (50+ verses!)',
+        '💪 Healthy Living Nudges',
+        '🧘 Break & Exercise Reminders',
+        '💧 Hydration Alerts (every 30 min)',
+        '🌙 Bedtime Mode & Reminders',
+        '👨‍👩‍👧‍👦 Family Dashboard',
+        '📊 Weekly Usage Reports',
+        '🙏 Prayer Time Scheduler',
+        '🎯 Focus Mode (Block Distractions)',
+        '⭐ Achievement Badges',
+        '📵 App Blocking Controls',
+        '📱 ONE Device License'
+      ]
+    }
+  ]
+};
+
+let currentAddonTab = 'upgrades';
+
+// ===== GAME STATE =====
+function getGameState() { try { return JSON.parse(localStorage.getItem('birdturds_state') || '{}'); } catch { return {}; } }
+function saveGameState(state) { localStorage.setItem('birdturds_state', JSON.stringify(state)); }
+function getCoins() { 
+  // FIX v43.22.18: Check BOTH storage locations and use the higher value
+  const stateCoins = getGameState().coins || 0;
+  const directCoins = parseInt(localStorage.getItem('birdturds_coins') || '0');
+  return Math.max(stateCoins, directCoins);
+}
+function addCoins(amt) { 
+  const s = getGameState(); 
+  s.coins = (s.coins||0) + amt; 
+  saveGameState(s); 
+  // FIX v43.22.18: ALSO update birdturds_coins for game.js sync
+  localStorage.setItem('birdturds_coins', s.coins.toString());
+  
+  // FIX v43.22.37: Sync to Firebase if user is logged in
+  syncCoinsToFirebase(s.coins);
+  
+  updateAllCoins(); 
+  return s.coins; 
+}
+
+// FIX v43.22.37: Sync coins to Firebase
+async function syncCoinsToFirebase(newBalance) {
+  // Check if Firebase is available and user is logged in
+  if (typeof firebase !== 'undefined' && firebase.auth) {
+    const user = firebase.auth().currentUser;
+    if (user) {
+      try {
+        await firebase.firestore().collection('users').doc(user.uid).update({
+          coins: newBalance,
+          lastPurchase: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        console.log('✅ Coins synced to Firebase:', newBalance);
+      } catch (error) {
+        // If document doesn't exist, create it
+        if (error.code === 'not-found') {
+          await firebase.firestore().collection('users').doc(user.uid).set({
+            coins: newBalance,
+            email: user.email,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+          console.log('✅ Created user document with coins:', newBalance);
+        } else {
+          console.error('Failed to sync coins:', error);
+        }
+      }
+    } else {
+      console.warn('⚠️ User not logged in - coins only saved locally');
+    }
+  }
+}
+function spendCoins(amt) { 
+  const s = getGameState(); 
+  if ((s.coins||0) < amt) return false; 
+  s.coins -= amt; 
+  saveGameState(s); 
+  // FIX v43.22.18: ALSO update birdturds_coins for game.js sync
+  localStorage.setItem('birdturds_coins', s.coins.toString());
+  updateAllCoins(); 
+  return true; 
+}
+function getOwnedItems() { return getGameState().ownedItems || []; }
+function addOwnedItems(items) { const s = getGameState(); s.ownedItems = s.ownedItems || []; items.forEach(i => { if (!s.ownedItems.includes(i)) s.ownedItems.push(i); }); saveGameState(s); }
+function updateAllCoins() {
+  const c = getCoins().toLocaleString();
+  document.getElementById('coin-count').textContent = c;
+  document.getElementById('addon-coin-count').textContent = c;
+}
+
+// ===== SCROLL TO ADDONS =====
+function scrollToAddons() {
+  document.getElementById('addons-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ===== ADDON TABS =====
+function showAddonTab(tab, btn) {
+  currentAddonTab = tab;
+  document.querySelectorAll('.addon-tab').forEach(t => t.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderAddons();
+}
+
+function renderAddons() {
+  const items = storeItems[currentAddonTab] || [];
+  const owned = getOwnedItems();
+  const coins = getCoins();
+  const grid = document.getElementById('addons-grid');
+  
+  // Special rendering for apps (Stripe subscription)
+  if (currentAddonTab === 'apps') {
+    grid.innerHTML = items.map(item => {
+      // Check Firebase for subscription status
+      const subStatus = getAppSubscriptionStatus(item.id);
+      const isActive = subStatus && subStatus.active;
+      const hasDownloaded = subStatus && subStatus.downloadedAt;
+      const expiryDate = subStatus ? subStatus.expiresAt : null;
+      
+      return `
+        <div class="addon-card" style="grid-column:span 2;max-width:700px;margin:0 auto;background:linear-gradient(135deg,rgba(168,85,247,0.15),rgba(99,102,241,0.1));border:2px solid #a855f7;">
+          
+          <!-- FREE IN-GAME NOTICE -->
+          <div style="background:linear-gradient(135deg,rgba(34,197,94,0.3),rgba(22,163,74,0.2));border:2px solid #22c55e;border-radius:12px;padding:15px;margin-bottom:20px;text-align:center;">
+            <p style="color:#22c55e;font-size:14px;margin:0;font-weight:bold;">🎮 FREE IN-GAME! Wellness features are ALREADY INCLUDED when you play Whack A Woke!</p>
+            <p style="color:#86efac;font-size:12px;margin-top:8px;">This is a STANDALONE app you download and install on ONE other device.</p>
+          </div>
+          
+          <div style="display:flex;gap:20px;flex-wrap:wrap;">
+            <div style="flex:1;min-width:200px;">
+              <div style="font-size:48px;margin-bottom:10px;">📱</div>
+              <h4 style="font-size:22px;color:#a855f7;">${item.name}</h4>
+              <p class="addon-desc" style="font-size:14px;line-height:1.6;margin:10px 0;">${item.desc}</p>
+              
+              <!-- SUBSCRIPTION BADGE -->
+              <div style="background:linear-gradient(135deg,#f59e0b,#d97706);color:#000;display:inline-block;padding:8px 16px;border-radius:20px;font-weight:bold;font-size:14px;margin:10px 0;">
+                💳 MONTHLY SUBSCRIPTION - REAL MONEY
+              </div>
+              
+              <div style="background:rgba(0,0,0,0.3);border-radius:10px;padding:12px;margin:15px 0;">
+                <div style="color:#fbbf24;font-weight:bold;margin-bottom:8px;">✨ STANDALONE APP FEATURES:</div>
+                <ul style="list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12px;color:#d1d5db;">
+                  ${item.features.map(f => `<li style="padding:4px 0;">✓ ${f}</li>`).join('')}
+                </ul>
+              </div>
+              
+              <!-- HOW IT WORKS -->
+              <div style="background:rgba(59,130,246,0.15);border:2px solid #3b82f6;border-radius:10px;padding:12px;margin:10px 0;">
+                <div style="color:#3b82f6;font-weight:bold;margin-bottom:8px;">📋 HOW IT WORKS:</div>
+                <ol style="list-style:none;padding:0;margin:0;font-size:11px;color:#93c5fd;line-height:2;">
+                  <li>1️⃣ Subscribe with credit card ($0.99/month)</li>
+                  <li>2️⃣ Download the app file</li>
+                  <li>3️⃣ Transfer file to ONE other device</li>
+                  <li>4️⃣ Activate with your account (locks to device!)</li>
+                  <li>5️⃣ Auto-renews monthly until canceled</li>
+                </ol>
+              </div>
+              
+              <!-- RULES BOX -->
+              <div style="background:rgba(239,68,68,0.15);border:2px solid #ef4444;border-radius:10px;padding:12px;margin:10px 0;">
+                <div style="color:#ef4444;font-weight:bold;margin-bottom:8px;">⚠️ IMPORTANT RULES:</div>
+                <ul style="list-style:none;padding:0;margin:0;font-size:11px;color:#fca5a5;line-height:1.8;">
+                  <li>• 📱 Activates on <strong>ONE device only</strong> (not this one!)</li>
+                  <li>• 🔒 <strong>Locks permanently</strong> to that device</li>
+                  <li>• 🚫 <strong>Cannot be shared</strong> or transferred after activation</li>
+                  <li>• 💳 <strong>Requires login</strong> - subscription tied to your account</li>
+                  <li>• 🔄 <strong>Auto-renews</strong> - cancel anytime in account settings</li>
+                </ul>
+              </div>
+            </div>
+            <div style="text-align:center;min-width:170px;">
+              <div style="background:rgba(0,0,0,0.4);border-radius:15px;padding:20px;">
+                <div style="color:#f59e0b;font-size:14px;font-weight:bold;margin-bottom:5px;">💳 SUBSCRIPTION</div>
+                <div style="color:#22c55e;font-size:42px;font-weight:bold;">$0.99</div>
+                <div style="color:#22c55e;font-size:16px;">/month</div>
+                <div style="color:#9ca3af;font-size:11px;margin-top:10px;border-top:1px solid #444;padding-top:10px;">Billed monthly via Stripe</div>
+              </div>
+              
+              ${isActive && !hasDownloaded ? `
+                <button class="addon-buy-btn" style="margin-top:15px;background:linear-gradient(135deg,#a855f7,#6366f1);width:100%;padding:14px;" onclick="downloadAppWithFirebase('${item.id}')">
+                  ⬇️ Download App
+                </button>
+                <p style="color:#22c55e;font-size:10px;margin-top:8px;">✅ Subscribed! Renews: ${expiryDate ? new Date(expiryDate).toLocaleDateString() : 'Monthly'}</p>
+              ` : isActive && hasDownloaded ? `
+                <button class="addon-buy-btn" style="margin-top:15px;background:#4b5563;width:100%;padding:14px;" disabled>
+                  ✅ Downloaded
+                </button>
+                <p style="color:#22c55e;font-size:10px;margin-top:8px;">Active subscription</p>
+                <button onclick="manageAppSubscription('${item.id}')" style="margin-top:10px;background:transparent;border:1px solid #6b7280;color:#9ca3af;padding:8px 16px;border-radius:8px;font-size:11px;cursor:pointer;">Manage Subscription</button>
+              ` : `
+                <button class="addon-buy-btn" 
+                        style="margin-top:15px;background:linear-gradient(135deg,#22c55e,#16a34a);width:100%;padding:14px;font-size:16px;"
+                        onclick="subscribeToApp('${item.id}', '${item.priceId}')">
+                  💳 Subscribe - $0.99/mo
+                </button>
+                <p style="color:#9ca3af;font-size:10px;margin-top:8px;">Secure checkout via Stripe</p>
+              `}
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+    return;
+  }
+  
+  grid.innerHTML = items.map(item => {
+    const isOwned = owned.includes(item.id) && !item.consumable;
+    const canAfford = coins >= item.cost || item.cost === 0;
+    
+    return `
+      <div class="addon-card ${isOwned ? 'owned' : ''}">
+        <h4>${item.name}</h4>
+        <p class="addon-desc">${item.desc}</p>
+        <div class="addon-price">
+          <span class="cost">${item.cost === 0 ? '🆓 FREE' : '💰 ' + item.cost.toLocaleString()}</span>
+          <button class="addon-buy-btn ${!canAfford && !isOwned ? 'need-coins' : ''}" 
+                  onclick="buyAddon('${item.id}', ${item.cost}, ${!!item.consumable})"
+                  ${isOwned ? 'disabled' : ''}>
+            ${isOwned ? '✓ Owned' : (canAfford ? '🛒 Buy' : '💸 Need Coins')}
+          </button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function buyAddon(id, cost, consumable) {
+  if (cost > 0 && getCoins() < cost) {
+    showMessage('❌ Not enough TurdCoins! Buy more above ⬆️', true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
+  if (!consumable && getOwnedItems().includes(id)) {
+    showMessage('⚠️ You already own this!', true);
+    return;
+  }
+  if (cost > 0) spendCoins(cost);
+  addOwnedItems([id]);
+  const item = Object.values(storeItems).flat().find(i => i.id === id);
+  showMessage(`✅ Purchased ${item ? item.name : id}! 🎉`);
+  renderAddons();
+}
+
+// ===== APP SUBSCRIPTION SYSTEM (STRIPE + FIREBASE) =====
+
+// Get app subscription status from Firebase
+function getAppSubscriptionStatus(appId) {
+  // Check Firebase for subscription status
+  if (typeof firebase !== 'undefined' && firebase.auth().currentUser) {
+    const cached = sessionStorage.getItem('faithtime_sub_' + appId);
+    if (cached) {
+      const data = JSON.parse(cached);
+      // Cache for 5 minutes
+      if (Date.now() - data.timestamp < 300000) {
+        return data.status;
+      }
+    }
+  }
+  
+  // Also check localStorage as fallback (set after successful checkout)
+  const localSub = localStorage.getItem('faithtime_subscription');
+  if (localSub) {
+    const sub = JSON.parse(localSub);
+    if (sub.appId === appId && sub.active) {
+      return sub;
+    }
+  }
+  
+  return null;
+}
+
+// Subscribe to app via Stripe checkout
+async function subscribeToApp(appId, priceId) {
+  // Check if user is logged in
+  if (typeof firebase === 'undefined' || !firebase.auth().currentUser) {
+    showMessage('⚠️ Please log in first to subscribe!', true);
+    // Show login modal or redirect
+    if (typeof showLoginModal === 'function') {
+      showLoginModal();
+    } else {
+      // Redirect to login
+      window.location.href = '/index.html?login=1&redirect=shop&app=' + appId;
+    }
+    return;
+  }
+  
+  const user = firebase.auth().currentUser;
+  
+  showMessage('🔄 Connecting to Stripe...', false);
+  
+  try {
+    // Create Stripe checkout session via Firebase Function or direct API
+    const response = await fetch('create-app-subscription.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        priceId: priceId,
+        appId: appId,
+        userId: user.uid,
+        userEmail: user.email,
+        successUrl: window.location.origin + '/shop.html?addons=1&app_success=' + appId,
+        cancelUrl: window.location.origin + '/shop.html?addons=1&app_cancel=1'
+      })
+    });
+    
+    const data = await response.json();
+    
+    if (data.error) {
+      showMessage('❌ ' + data.error, true);
+      return;
+    }
+    
+    if (data.url) {
+      // Redirect to Stripe Checkout
+      window.location.href = data.url;
+    } else if (data.clientSecret) {
+      // Use embedded checkout (if implemented)
+      showStripeEmbeddedCheckout(data.clientSecret, appId);
+    }
+  } catch (error) {
+    console.error('Subscription error:', error);
+    showMessage('❌ Failed to start checkout. Please try again.', true);
+  }
+}
+
+// Check URL for successful subscription
+function checkAppSubscriptionSuccess() {
+  const params = new URLSearchParams(window.location.search);
+  const successAppId = params.get('app_success');
+  
+  if (successAppId) {
+    // Mark subscription as active locally
+    localStorage.setItem('faithtime_subscription', JSON.stringify({
+      appId: successAppId,
+      active: true,
+      subscribedAt: new Date().toISOString(),
+      expiresAt: null // Handled by Stripe recurring
+    }));
+    
+    showMessage('✅ Subscription successful! You can now download the app.', false);
+    
+    // Clean URL
+    window.history.replaceState({}, '', '/shop.html?addons=1');
+    
+    // Refresh to show download button
+    setTimeout(() => renderAddons(), 500);
+  }
+  
+  if (params.get('app_cancel')) {
+    showMessage('❌ Subscription cancelled.', true);
+    window.history.replaceState({}, '', '/shop.html?addons=1');
+  }
+}
+
+// Download app with Firebase tracking
+async function downloadAppWithFirebase(appId) {
+  const subStatus = getAppSubscriptionStatus(appId);
+  
+  if (!subStatus || !subStatus.active) {
+    showMessage('❌ You need an active subscription to download!', true);
+    return;
+  }
+  
+  // Check if already downloaded
+  if (subStatus.downloadedAt) {
+    showMessage('⚠️ Already downloaded! Transfer the file to another device.', true);
+    return;
+  }
+  
+  const item = storeItems.apps.find(i => i.id === appId);
+  if (!item) {
+    showMessage('❌ App not found!', true);
+    return;
+  }
+  
+  // Generate activation code
+  const activationCode = generateActivationCode();
+  
+  // Save to Firebase if available
+  if (typeof firebase !== 'undefined' && firebase.auth().currentUser) {
+    try {
+      await firebase.firestore().collection('app_activations').doc(activationCode).set({
+        appId: appId,
+        userId: firebase.auth().currentUser.uid,
+        userEmail: firebase.auth().currentUser.email,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+        activatedDeviceId: null, // Will be set when activated
+        active: true
+      });
+    } catch (e) {
+      console.log('Firebase save skipped:', e);
+    }
+  }
+  
+  // Mark as downloaded locally
+  const sub = JSON.parse(localStorage.getItem('faithtime_subscription') || '{}');
+  sub.downloadedAt = new Date().toISOString();
+  sub.activationCode = activationCode;
+  localStorage.setItem('faithtime_subscription', JSON.stringify(sub));
+  
+  // Generate and download the app file
+  const appContent = generateAppContentWithFirebase(appId, activationCode);
+  const blob = new Blob([appContent], { type: 'text/html' });
+  const url = URL.createObjectURL(blob);
+  
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'FaithTime-Manager-Pro.html';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  
+  // Show activation code modal
+  showActivationCodeModal(activationCode);
+  
+  renderAddons();
+}
+
+// Manage subscription (Stripe portal)
+async function manageAppSubscription(appId) {
+  if (typeof firebase === 'undefined' || !firebase.auth().currentUser) {
+    showMessage('⚠️ Please log in to manage subscription', true);
+    return;
+  }
+  
+  showMessage('🔄 Opening subscription management...', false);
+  
+  try {
+    const response = await fetch('create-portal-session.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        userId: firebase.auth().currentUser.uid,
+        returnUrl: window.location.href
+      })
+    });
+    
+    const data = await response.json();
+    
+    if (data.url) {
+      window.location.href = data.url;
+    } else {
+      showMessage('❌ Could not open subscription management', true);
+    }
+  } catch (error) {
+    showMessage('❌ Error: ' + error.message, true);
+  }
+}
+
+// Generate unique activation code
+function generateActivationCode() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let code = '';
+  for (let i = 0; i < 16; i++) {
+    if (i > 0 && i % 4 === 0) code += '-';
+    code += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return code;
+}
+
+// Show activation code modal
+function showActivationCodeModal(code) {
+  const modal = document.createElement('div');
+  modal.id = 'activation-code-modal';
+  modal.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.95);display:flex;align-items:center;justify-content:center;z-index:99999;padding:20px;';
+  modal.innerHTML = `
+    <div style="background:linear-gradient(135deg,#1e1e2e,#0f0f1a);border-radius:24px;border:3px solid #22c55e;max-width:500px;width:100%;padding:30px;text-align:center;">
+      <div style="font-size:64px;margin-bottom:15px;">✅</div>
+      <h2 style="color:#22c55e;font-size:24px;margin-bottom:15px;">Download Complete!</h2>
+      
+      <div style="background:rgba(0,0,0,0.4);border-radius:16px;padding:20px;margin:20px 0;">
+        <p style="color:#9ca3af;font-size:12px;margin-bottom:10px;">YOUR ACTIVATION CODE:</p>
+        <div id="activation-code-display" style="background:#000;color:#22c55e;font-family:monospace;font-size:24px;padding:15px;border-radius:10px;letter-spacing:2px;cursor:pointer;user-select:all;" onclick="copyActivationCode('${code}')">
+          ${code}
+        </div>
+        <p style="color:#6b7280;font-size:11px;margin-top:10px;">Click to copy • SAVE THIS CODE!</p>
+      </div>
+      
+      <div style="background:rgba(239,68,68,0.15);border:1px solid #ef4444;border-radius:10px;padding:15px;margin:15px 0;text-align:left;">
+        <p style="color:#ef4444;font-size:12px;font-weight:bold;margin-bottom:8px;">⚠️ IMPORTANT:</p>
+        <ul style="color:#fca5a5;font-size:11px;list-style:none;padding:0;line-height:1.8;">
+          <li>• You'll need this code to activate on another device</li>
+          <li>• Write it down or screenshot it NOW</li>
+          <li>• Code only works ONCE on ONE device</li>
+          <li>• App verifies subscription status online</li>
+        </ul>
+      </div>
+      
+      <div style="background:rgba(59,130,246,0.15);border:1px solid #3b82f6;border-radius:10px;padding:15px;margin:15px 0;text-align:left;">
+        <p style="color:#3b82f6;font-size:12px;font-weight:bold;margin-bottom:8px;">📋 NEXT STEPS:</p>
+        <ol style="color:#93c5fd;font-size:11px;list-style:none;padding:0;line-height:1.8;">
+          <li>1. Transfer the downloaded .html file to another device</li>
+          <li>2. Open the file on that device</li>
+          <li>3. Enter this activation code when prompted</li>
+          <li>4. Enjoy FaithTime Manager Pro!</li>
+        </ol>
+      </div>
+      
+      <button onclick="this.closest('#activation-code-modal').remove()" style="padding:14px 40px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;border:none;border-radius:999px;font-size:16px;font-weight:bold;cursor:pointer;">
+        Got it! 👍
+      </button>
+    </div>
+  `;
+  document.body.appendChild(modal);
+}
+
+// Copy activation code
+function copyActivationCode(code) {
+  navigator.clipboard.writeText(code).then(() => {
+    const display = document.getElementById('activation-code-display');
+    if (display) {
+      display.style.background = '#22c55e';
+      display.style.color = '#000';
+      setTimeout(() => {
+        display.style.background = '#000';
+        display.style.color = '#22c55e';
+      }, 500);
+    }
+    showMessage('✅ Activation code copied!', false);
+  });
+}
+
+// Generate app HTML with Firebase verification
+function generateAppContentWithFirebase(appId, activationCode) {
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>FaithTime Manager Pro</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: linear-gradient(135deg, #0f0f1a, #1a1a2e); color: #fff; min-height: 100vh; }
+    .container { max-width: 500px; margin: 0 auto; padding: 20px; }
+    .header { text-align: center; padding: 30px 0; border-bottom: 1px solid #333; margin-bottom: 20px; }
+    .header h1 { color: #a855f7; font-size: 24px; margin-bottom: 5px; }
+    .header p { color: #9ca3af; font-size: 12px; }
+    .card { background: rgba(30,30,50,0.8); border: 1px solid #333; border-radius: 16px; padding: 20px; margin-bottom: 15px; }
+    .card h3 { color: #fbbf24; font-size: 16px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+    .stat { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #222; }
+    .stat:last-child { border: none; }
+    .stat-label { color: #9ca3af; }
+    .stat-value { color: #22c55e; font-weight: bold; }
+    .btn { width: 100%; padding: 14px; border: none; border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+    .btn-primary { background: linear-gradient(135deg, #a855f7, #6366f1); color: #fff; }
+    .btn-success { background: linear-gradient(135deg, #22c55e, #16a34a); color: #fff; }
+    .btn-warning { background: linear-gradient(135deg, #f59e0b, #d97706); color: #000; }
+    .scripture { background: rgba(168,85,247,0.15); border-left: 4px solid #a855f7; padding: 15px; border-radius: 0 12px 12px 0; margin: 15px 0; }
+    .scripture p { font-style: italic; color: #e5e7eb; line-height: 1.6; }
+    .scripture cite { color: #a855f7; font-size: 12px; display: block; margin-top: 8px; }
+    .nudge { background: rgba(34,197,94,0.15); border: 1px solid #22c55e; border-radius: 12px; padding: 15px; text-align: center; margin: 15px 0; }
+    .nudge-icon { font-size: 32px; margin-bottom: 8px; }
+    .nudge-text { color: #22c55e; font-weight: bold; }
+    .timer { font-size: 48px; text-align: center; color: #fff; font-weight: bold; padding: 20px; }
+    .progress-bar { height: 8px; background: #333; border-radius: 4px; overflow: hidden; margin: 10px 0; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #22c55e, #16a34a); transition: width 0.3s; }
+    .activation-screen { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(135deg, #0f0f1a, #1a1a2e); display: flex; align-items: center; justify-content: center; z-index: 9999; }
+    .activation-box { background: rgba(30,30,50,0.95); border: 2px solid #a855f7; border-radius: 24px; padding: 40px; max-width: 400px; text-align: center; }
+    .expired-screen { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(135deg, #1a0f0f, #2e1a1a); display: flex; align-items: center; justify-content: center; z-index: 9999; }
+    .expired-box { background: rgba(50,30,30,0.95); border: 2px solid #ef4444; border-radius: 24px; padding: 40px; max-width: 400px; text-align: center; }
+    input[type="text"] { width: 100%; padding: 15px; font-size: 18px; text-align: center; border: 2px solid #444; border-radius: 10px; background: #000; color: #22c55e; letter-spacing: 2px; font-family: monospace; margin: 20px 0; text-transform: uppercase; }
+    .license { background: rgba(100,100,100,0.1); border-radius: 8px; padding: 10px; margin-top: 20px; text-align: center; }
+    .license p { color: #666; font-size: 10px; }
+    .status-badge { display: inline-block; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; }
+    .status-active { background: #22c55e; color: #000; }
+    .status-checking { background: #f59e0b; color: #000; }
+    .status-error { background: #ef4444; color: #fff; }
+  </style>
+</head>
+<body>
+  <!-- ACTIVATION SCREEN -->
+  <div class="activation-screen" id="activation-screen">
+    <div class="activation-box">
+      <div style="font-size:64px;margin-bottom:20px;">🔐</div>
+      <h2 style="color:#a855f7;margin-bottom:10px;">Activate FaithTime</h2>
+      <p style="color:#9ca3af;font-size:13px;margin-bottom:20px;">Enter your activation code to unlock the app on this device.</p>
+      <input type="text" id="activation-input" placeholder="XXXX-XXXX-XXXX-XXXX" maxlength="19" oninput="formatCode(this)">
+      <button class="btn btn-primary" onclick="activateApp()">🔓 Activate</button>
+      <p style="color:#6b7280;font-size:11px;margin-top:15px;">This app can only be activated on ONE device.</p>
+      <p style="color:#6b7280;font-size:10px;margin-top:5px;">Requires active subscription to work.</p>
+    </div>
+  </div>
+  
+  <!-- EXPIRED/INACTIVE SCREEN -->
+  <div class="expired-screen" id="expired-screen" style="display:none;">
+    <div class="expired-box">
+      <div style="font-size:64px;margin-bottom:20px;">⏰</div>
+      <h2 style="color:#ef4444;margin-bottom:10px;">Subscription Inactive</h2>
+      <p style="color:#fca5a5;font-size:13px;margin-bottom:20px;" id="expired-message">Your FaithTime subscription needs to be renewed.</p>
+      <p style="color:#9ca3af;font-size:12px;">Visit BirdTurds.com to renew your subscription, then click "Check Again".</p>
+      <a href="https://birdturds.com/shop.html?addons=1" target="_blank" class="btn btn-warning" style="display:block;text-decoration:none;margin-top:20px;">💳 Renew Subscription</a>
+      <button class="btn" style="background:#22c55e;margin-top:10px;" onclick="this.textContent='⏳ Checking...';this.disabled=true;checkSubscription().then(()=>{this.textContent='🔄 Check Again';this.disabled=false;})">🔄 Check Again</button>
+      <p style="color:#6b7280;font-size:10px;margin-top:15px;">After renewing, it may take a minute to update.</p>
+    </div>
+  </div>
+  
+  <!-- MAIN APP -->
+  <div class="container" id="main-app" style="display:none;">
+    <div class="header">
+      <div style="font-size:48px;margin-bottom:10px;">📱</div>
+      <h1>FaithTime Manager Pro</h1>
+      <p>Screen Time & Wellness Companion</p>
+      <div style="margin-top:10px;">
+        <span class="status-badge status-checking" id="sub-status">Checking...</span>
+      </div>
+    </div>
+    
+    <div class="scripture" id="scripture-box">
+      <p id="scripture-text">"Be still, and know that I am God."</p>
+      <cite id="scripture-ref">— Psalm 46:10</cite>
+    </div>
+    
+    <div class="card">
+      <h3>⏰ Today's Screen Time</h3>
+      <div class="timer" id="screen-time">00:00:00</div>
+      <div class="progress-bar"><div class="progress-fill" id="time-progress" style="width:0%"></div></div>
+      <p style="text-align:center;color:#9ca3af;font-size:12px;">Daily Goal: 2 hours</p>
+    </div>
+    
+    <div class="nudge" id="nudge-box">
+      <div class="nudge-icon">💧</div>
+      <div class="nudge-text" id="nudge-text">Time to drink some water!</div>
+    </div>
+    
+    <div class="card">
+      <h3>📊 Daily Progress</h3>
+      <div class="stat"><span class="stat-label">💧 Water</span><span class="stat-value" id="water-count">0/8 glasses</span></div>
+      <div class="stat"><span class="stat-label">🚶 Breaks</span><span class="stat-value" id="break-count">0/6 taken</span></div>
+      <div class="stat"><span class="stat-label">📖 Scripture</span><span class="stat-value" id="scripture-count">0/3 read</span></div>
+    </div>
+    
+    <button class="btn btn-success" onclick="logWater()">💧 Log Water</button>
+    <button class="btn btn-primary" onclick="takeBreak()">🧘 Take Break</button>
+    <button class="btn btn-warning" onclick="newScripture()">📖 New Scripture</button>
+    
+    <div class="license">
+      <p id="device-info">Device: Loading...</p>
+      <p>© BirdTurds.com • FaithTime Manager Pro</p>
+    </div>
+  </div>
+  
+  <` + `script>
+    // Configuration embedded at download
+    const CONFIG = {
+      activationCode: '${activationCode}',
+      appId: '${appId}',
+      apiEndpoint: 'https://birdturds.com/api/verify-subscription.php'
+    };
+    
+    // Get/create device ID
+    function getDeviceId() {
+      let id = localStorage.getItem('faithtime_device');
+      if (!id) {
+        id = 'FT_' + Date.now().toString(36) + '_' + Math.random().toString(36).substr(2,9);
+        localStorage.setItem('faithtime_device', id);
+      }
+      return id;
+    }
+    
+    // Format code input
+    function formatCode(input) {
+      let val = input.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+      let formatted = '';
+      for (let i = 0; i < val.length && i < 16; i++) {
+        if (i > 0 && i % 4 === 0) formatted += '-';
+        formatted += val[i];
+      }
+      input.value = formatted;
+    }
+    
+    // Activate app
+    async function activateApp() {
+      const input = document.getElementById('activation-input');
+      const enteredCode = input.value.toUpperCase().replace(/-/g, '');
+      const validCode = CONFIG.activationCode.replace(/-/g, '');
+      
+      if (enteredCode !== validCode) {
+        alert('❌ Invalid activation code!');
+        return;
+      }
+      
+      // Check if already activated on another device (via API)
+      try {
+        const response = await fetch(CONFIG.apiEndpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'activate',
+            code: CONFIG.activationCode,
+            deviceId: getDeviceId()
+          })
+        });
+        const data = await response.json();
+        
+        if (data.error) {
+          alert('❌ ' + data.error);
+          return;
+        }
+      } catch (e) {
+        console.log('API check failed, continuing offline:', e);
+      }
+      
+      // Save activation locally
+      localStorage.setItem('faithtime_activated', JSON.stringify({
+        code: CONFIG.activationCode,
+        deviceId: getDeviceId(),
+        activatedAt: new Date().toISOString()
+      }));
+      
+      init();
+    }
+    
+    // Check subscription status
+    async function checkSubscription() {
+      const statusEl = document.getElementById('sub-status');
+      statusEl.className = 'status-badge status-checking';
+      statusEl.textContent = 'Checking...';
+      
+      try {
+        const response = await fetch(CONFIG.apiEndpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'verify',
+            code: CONFIG.activationCode,
+            deviceId: getDeviceId()
+          })
+        });
+        const data = await response.json();
+        
+        if (data.active) {
+          statusEl.className = 'status-badge status-active';
+          statusEl.textContent = '✅ Active';
+          localStorage.setItem('faithtime_sub_verified', Date.now().toString());
+          
+          // If we were on expired screen, go back to app!
+          if (document.getElementById('expired-screen').style.display !== 'none') {
+            document.getElementById('expired-screen').style.display = 'none';
+            document.getElementById('main-app').style.display = 'block';
+            startApp();
+          }
+          return true;
+        } else {
+          // Show expired screen
+          document.getElementById('main-app').style.display = 'none';
+          document.getElementById('expired-screen').style.display = 'flex';
+          document.getElementById('expired-message').textContent = data.message || 'Subscription inactive';
+          return false;
+        }
+      } catch (e) {
+        // Offline mode - check last verified time
+        const lastVerified = localStorage.getItem('faithtime_sub_verified');
+        if (lastVerified) {
+          const daysSince = (Date.now() - parseInt(lastVerified)) / (1000 * 60 * 60 * 24);
+          if (daysSince < 7) {
+            // Allow offline use for up to 7 days
+            statusEl.className = 'status-badge status-active';
+            statusEl.textContent = '✅ Active (offline)';
+            return true;
+          }
+        }
+        statusEl.className = 'status-badge status-error';
+        statusEl.textContent = '⚠️ Offline';
+        return true; // Allow use but show warning
+      }
+    }
+    
+    // Initialize app
+    async function init() {
+      const activation = localStorage.getItem('faithtime_activated');
+      
+      if (!activation) {
+        document.getElementById('activation-screen').style.display = 'flex';
+        document.getElementById('main-app').style.display = 'none';
+        document.getElementById('expired-screen').style.display = 'none';
+        return;
+      }
+      
+      const data = JSON.parse(activation);
+      
+      // Verify device
+      if (data.deviceId !== getDeviceId()) {
+        alert('❌ This app was activated on a different device!');
+        localStorage.removeItem('faithtime_activated');
+        init();
+        return;
+      }
+      
+      // Show app
+      document.getElementById('activation-screen').style.display = 'none';
+      document.getElementById('expired-screen').style.display = 'none';
+      document.getElementById('main-app').style.display = 'block';
+      
+      // Check subscription
+      const isActive = await checkSubscription();
+      
+      if (isActive) {
+        startApp();
+      }
+      
+      // Re-check subscription every hour
+      setInterval(checkSubscription, 3600000);
+    }
+    
+    // Scriptures
+    const scriptures = [
+      { text: '"Be still, and know that I am God."', ref: 'Psalm 46:10' },
+      { text: '"Trust in the Lord with all your heart."', ref: 'Proverbs 3:5' },
+      { text: '"Do not be anxious about anything."', ref: 'Philippians 4:6' },
+      { text: '"The Lord is my shepherd."', ref: 'Psalm 23:1' },
+      { text: '"I can do all things through Christ."', ref: 'Philippians 4:13' },
+      { text: '"For God so loved the world."', ref: 'John 3:16' },
+      { text: '"The joy of the Lord is your strength."', ref: 'Nehemiah 8:10' },
+      { text: '"Come to me, all who are weary."', ref: 'Matthew 11:28' },
+      { text: '"Be strong and courageous."', ref: 'Joshua 1:9' },
+      { text: '"All things work for good."', ref: 'Romans 8:28' }
+    ];
+    
+    // Nudges
+    const nudges = [
+      { icon: '💧', text: 'Time to drink some water!' },
+      { icon: '🚶', text: 'Stand up and stretch!' },
+      { icon: '🌞', text: 'Get some sunshine!' },
+      { icon: '😤', text: 'Take 3 deep breaths' },
+      { icon: '👀', text: 'Rest your eyes - look away' },
+      { icon: '🙏', text: 'Say a quick prayer' },
+      { icon: '😊', text: 'Smile! God loves you!' },
+      { icon: '💪', text: 'Do 10 jumping jacks!' }
+    ];
+    
+    let screenTime = parseInt(localStorage.getItem('faithtime_screentime') || '0');
+    let waterCount = parseInt(localStorage.getItem('faithtime_water') || '0');
+    let breakCount = parseInt(localStorage.getItem('faithtime_breaks') || '0');
+    let scriptureCount = parseInt(localStorage.getItem('faithtime_scriptures') || '0');
+    
+    // Reset daily stats at midnight
+    const lastDate = localStorage.getItem('faithtime_date');
+    const today = new Date().toDateString();
+    if (lastDate !== today) {
+      screenTime = 0; waterCount = 0; breakCount = 0; scriptureCount = 0;
+      localStorage.setItem('faithtime_date', today);
+    }
+    
+    function startApp() {
+      document.getElementById('device-info').textContent = 'Device: ' + getDeviceId().substr(0, 15) + '...';
+      updateStats();
+      
+      // Screen time counter
+      setInterval(() => {
+        screenTime++;
+        localStorage.setItem('faithtime_screentime', screenTime.toString());
+        const h = Math.floor(screenTime / 3600);
+        const m = Math.floor((screenTime % 3600) / 60);
+        const s = screenTime % 60;
+        document.getElementById('screen-time').textContent = 
+          String(h).padStart(2,'0') + ':' + String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+        document.getElementById('time-progress').style.width = Math.min((screenTime / 7200) * 100, 100) + '%';
+      }, 1000);
+      
+      // Nudge rotation
+      setInterval(() => {
+        const n = nudges[Math.floor(Math.random() * nudges.length)];
+        document.querySelector('#nudge-box .nudge-icon').textContent = n.icon;
+        document.getElementById('nudge-text').textContent = n.text;
+        if ('Notification' in window && Notification.permission === 'granted') {
+          new Notification('FaithTime', { body: n.icon + ' ' + n.text, icon: '📱' });
+        }
+      }, 1800000);
+      
+      // Request notification permission
+      if ('Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission();
+      }
+    }
+    
+    function updateStats() {
+      document.getElementById('water-count').textContent = waterCount + '/8 glasses';
+      document.getElementById('break-count').textContent = breakCount + '/6 taken';
+      document.getElementById('scripture-count').textContent = scriptureCount + '/3 read';
+    }
+    
+    function logWater() {
+      waterCount = Math.min(waterCount + 1, 8);
+      localStorage.setItem('faithtime_water', waterCount.toString());
+      updateStats();
+      alert('💧 Great job staying hydrated!');
+    }
+    
+    function takeBreak() {
+      breakCount = Math.min(breakCount + 1, 6);
+      localStorage.setItem('faithtime_breaks', breakCount.toString());
+      updateStats();
+      alert('🧘 Enjoy your break!');
+    }
+    
+    function newScripture() {
+      const s = scriptures[Math.floor(Math.random() * scriptures.length)];
+      document.getElementById('scripture-text').textContent = s.text;
+      document.getElementById('scripture-ref').textContent = '— ' + s.ref;
+      scriptureCount = Math.min(scriptureCount + 1, 3);
+      localStorage.setItem('faithtime_scriptures', scriptureCount.toString());
+      updateStats();
+    }
+    
+    // Start
+    init();
+  <` + `/script>
+</body>
+</html>\`;
+}
+
+// Check for successful app subscription on page load
+document.addEventListener('DOMContentLoaded', checkAppSubscriptionSuccess);
+
+// ===== STRIPE CHECKOUT =====
+const stripe = Stripe('pk_live_51SKC6AFDHekJoy7rzgoKoMgwGT2uS0myysz645IgGh1RdYSNYu78jd95UpMJBNg0IN1nmnzvZgTwmgyuGlY5pWuJ00aBrbk6sB');
+let checkoutInstance = null;
+
+async function openCheckout(packType) {
+  // FIX v43.22.37: REQUIRE LOGIN BEFORE PURCHASE
+  const user = firebase.auth().currentUser;
+  if (!user) {
+    showLoginRequiredModal();
+    return;
+  }
+  
+  const product = PRODUCTS[packType];
+  if (!product) { showMessage('Invalid product', true); return; }
+  
+  document.getElementById('checkout-overlay').style.display = 'flex';
+  document.getElementById('checkout-container').innerHTML = '<div style="padding:60px;text-align:center;color:#666;"><div style="font-size:32px;margin-bottom:16px;">⏳</div>Loading checkout...</div>';
+  
+  try {
+    const res = await fetch('/create-embedded-checkout.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ priceId: product.priceId, packType, uid: user.uid })
+    });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error);
+    if (!data.clientSecret) throw new Error('No client secret');
+    
+    checkoutInstance = await stripe.initEmbeddedCheckout({ clientSecret: data.clientSecret });
+    document.getElementById('checkout-container').innerHTML = '';
+    checkoutInstance.mount('#checkout-container');
+  } catch (err) {
+    closeCheckout();
+    showMessage('❌ ' + err.message, true);
+  }
+}
+
+// FIX v43.22.37: Login required modal
+function showLoginRequiredModal() {
+  const modal = document.createElement('div');
+  modal.id = 'login-required-modal';
+  modal.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.9);display:flex;align-items:center;justify-content:center;z-index:99999;';
+  modal.innerHTML = `
+    <div style="background:linear-gradient(135deg,#1e293b,#0f172a);border-radius:20px;border:3px solid #ef4444;max-width:450px;padding:30px;text-align:center;">
+      <div style="font-size:48px;margin-bottom:15px;">🔐</div>
+      <h2 style="color:#ef4444;margin-bottom:15px;">Login Required</h2>
+      <p style="color:#e5e7eb;margin-bottom:20px;">You must be logged in to purchase TurdCoins. This protects your purchase and ensures you never lose your coins!</p>
+      <ul style="text-align:left;color:#9ca3af;margin-bottom:25px;padding-left:30px;line-height:2;font-size:14px;">
+        <li>✅ Keep your TurdCoins forever</li>
+        <li>✅ Sync across all devices</li>
+        <li>✅ Recover purchases anytime</li>
+      </ul>
+      <div style="display:flex;gap:15px;justify-content:center;">
+        <a href="/" style="padding:14px 28px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;border-radius:999px;text-decoration:none;font-weight:bold;">🔓 Login / Sign Up</a>
+        <button onclick="this.closest('#login-required-modal').remove()" style="padding:14px 28px;background:#374151;color:#9ca3af;border:none;border-radius:999px;cursor:pointer;">Cancel</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+}
+
+function closeCheckout() {
+  if (checkoutInstance) { try { checkoutInstance.destroy(); } catch(e){} checkoutInstance = null; }
+  document.getElementById('checkout-overlay').style.display = 'none';
+}
+
+document.getElementById('checkout-overlay').addEventListener('click', e => { if (e.target.id === 'checkout-overlay') closeCheckout(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeCheckout(); });
+
+function handlePurchaseSuccess(packType) {
+  const product = PRODUCTS[packType];
+  if (!product) { showMessage('✅ Purchase successful!'); return; }
+  if (product.coins > 0) addCoins(product.coins);
+  if (product.items?.length) addOwnedItems(product.items);
+  let msg = '✅ Purchase successful! 🎉';
+  if (product.coins > 0) msg += ` +${product.coins.toLocaleString()} TurdCoins!`;
+  showMessage(msg);
+  renderAddons();
+}
+
+function showMessage(msg, isError = false) {
+  const el = document.getElementById('checkout-message');
+  el.textContent = msg;
+  el.className = isError ? 'error' : 'success';
+  el.style.display = 'block';
+  setTimeout(() => el.style.display = 'none', 5000);
+}
+
+// ===== INIT =====
+document.addEventListener('DOMContentLoaded', () => {
+  // FIX v43.22.65: Error handling to prevent page crashes
+  try {
+    updateAllCoins();
+    renderAddons();
+    
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('purchase') === 'success' && params.get('pack')) {
+      closeCheckout();
+      handlePurchaseSuccess(params.get('pack'));
+      history.replaceState({}, '', window.location.pathname);
+    }
+    if (params.get('addons') === '1') setTimeout(scrollToAddons, 300);
+    if (params.get('item') === 'donate') {
+      setTimeout(() => {
+        document.getElementById('donate-section')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 300);
+    }
+  } catch(e) {
+    console.error('Shop init error:', e);
+  }
+});
+
+window.addEventListener('storage', e => { 
+  try {
+    if (e.key === 'birdturds_state') { updateAllCoins(); renderAddons(); }
+  } catch(err) { console.error('Storage event error:', err); }
+});
+</script>
+
+<footer style="text-align:center;padding:20px;color:#6b7280;font-size:12px;border-top:1px solid #1f2937;margin-top:40px;background:#0f172a;">
+  <div style="max-width:1280px;margin:0 auto;">
+    <div style="display:flex;justify-content:center;gap:20px;flex-wrap:wrap;margin-bottom:15px;">
+      <a href="index.html?openPrivacy=1" style="color:#22c55e;text-decoration:none;font-weight:bold;">🔒 Privacy Policy</a>
+      <span style="color:#374151;">|</span>
+      <a href="index.html?openTerms=1" style="color:#facc15;text-decoration:none;font-weight:bold;">📜 Terms & Conditions</a>
+      <span style="color:#374151;">|</span>
+      <a href="index.html?openContact=1" style="color:#9ca3af;text-decoration:none;cursor:pointer;">📧 Contact Us</a>
+    </div>
+    <p style="color:#a78bfa;font-size:11px;">✝️ 20% of proceeds support charity!</p>
+  </div>
+</footer>
+</body>
+</html>

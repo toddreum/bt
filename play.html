@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="/js/cache-buster.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>🎯 WHACK A WOKE! - Play Now!</title>
+    <meta name="description" content="Hunt birds, dodge turds, grow in faith! Family-friendly game.">
+    <meta name="theme-color" content="#1a1a2e">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="css/polished-game.css?v=44.3.37">
+    
+    <!-- Viewport fix MUST load before Phaser so --vh is available -->
+    <script src="js/systems/viewport-fix.js?v=44.3.37"></script>
+    
+    <!-- Phaser 3 -->
+    <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.0/dist/phaser.min.js"></script>
+    
+    <!-- Firebase for Multiplayer -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        .turd-emoji { display: inline-block; width: 1em; height: 1em; background: url('/sprites/turd-emoji.svg') center/contain no-repeat; vertical-align: middle; }
+        
+        :root {
+            --vh: 1vh;
+        }
+        
+        html, body {
+            margin: 0;
+            padding: 0;
+            height: calc(var(--vh, 1vh) * 100);
+            background: #1a1a2e;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: calc(var(--vh, 1vh) * 100);
+            overflow-x: hidden;
+        }
+        
+        /* ========== GAME CONTAINER - FILLS SCREEN MINUS BANNER ========== */
+        #game-container {
+            flex: 1;
+            width: 100%;
+            min-height: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* GermProof banner - always visible on desktop */
+        #germproof-banner {
+            flex-shrink: 0;
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+        
+        #game-container canvas {
+            max-width: 100% !important;
+            max-height: 100% !important;
+            object-fit: contain;
+            display: block;
+            background: #07101a;
+        }
+        
+        /* COPILOT FIX: Prevent white bar below game */
+        .site-root { 
+            display: flex; 
+            flex-direction: column; 
+            min-height: 100vh; 
+            height: 100vh; 
+        }
+        
+        /* ========== MOBILE VIEWPORT FIXES v43.22.64 ========== */
+        @media (max-width: 900px) {
+            /* FIX v43.22.64: SHOW HTML HUD on mobile - make it smaller, don't hide it */
+            #game-hud {
+                display: flex !important;
+                top: 5px !important;
+                left: 5px !important;
+                right: 5px !important;
+                transform: scale(0.75);
+                transform-origin: top left;
+            }
+            #game-hud > div:first-child {
+                gap: 3px !important;
+            }
+            #game-hud > div:last-child {
+                transform: scale(0.85);
+                transform-origin: top right;
+            }
+            #turd-meter {
+                display: none !important;
+            }
+            /* Hide both old and new germproof selectors on mobile - make smaller not hidden */
+            #germproof-wrap {
+                padding: 5px 10px !important;
+            }
+            #germproof-wrap a {
+                padding: 5px 10px !important;
+                gap: 10px !important;
+            }
+            #germproof-wrap img {
+                height: 30px !important;
+            }
+            #germproof-wrap div > div:first-of-type {
+                font-size: 12px !important;
+            }
+            #germproof-wrap div > div:last-of-type {
+                font-size: 10px !important;
+            }
+            #germproof-wrap span:last-child {
+                padding: 6px 12px !important;
+                font-size: 11px !important;
+            }
+            .back-btn {
+                display: none !important;
+            }
+            #shop-btn, #help-btn {
+                display: none !important;
+            }
+            
+            /* FULL SCREEN MOBILE - NO DEAD SPACE */
+            html, body {
+                background: #07101a !important;
+                height: 100% !important;
+                height: 100dvh !important; /* Dynamic viewport height for mobile browsers */
+                min-height: 100% !important;
+                min-height: 100dvh !important;
+                overflow: hidden !important;
+                position: fixed !important;
+                width: 100% !important;
+                width: 100vw !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                /* Prevent any scrolling */
+                touch-action: none;
+                overscroll-behavior: none;
+            }
+            
+            #game-container {
+                position: fixed !important;
+                top: 0 !important;
+                left: 0 !important;
+                right: 0 !important;
+                bottom: 0 !important;
+                width: 100vw !important;
+                height: 100dvh !important;
+                height: 100% !important;
+                max-height: none !important;
+                background: #07101a !important;
+                display: flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                overflow: hidden !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            
+            /* Canvas should fill container completely */
+            #game-container canvas {
+                width: 100% !important;
+                height: 100% !important;
+                max-width: 100vw !important;
+                max-height: 100dvh !important;
+                object-fit: contain !important;
+                display: block !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            
+            /* Hide any white bars/elements */
+            .site-root, .game-shell, #game-shell {
+                background: #07101a !important;
+            }
+            
+            /* Hide loading screen on mobile after game starts */
+            #loading-screen.hidden {
+                display: none !important;
+            }
+            
+            /* Move comments/comic bubbles below game */
+            #comic-bubble-container,
+            .comic-bubble,
+            .speech-bubble,
+            .game-comment,
+            .hunter-comment {
+                position: fixed !important;
+                bottom: 80px !important;
+                top: auto !important;
+                left: 50% !important;
+                transform: translateX(-50%) !important;
+                max-width: 90vw !important;
+                z-index: 200 !important;
+            }
+        }
+        
+        /* Portrait specific - game will be letterboxed, fill with dark */
+        @media (max-width: 900px) and (orientation: portrait) {
+            body::before {
+                content: '';
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: linear-gradient(180deg, #0a0a1a 0%, #1a1a2e 50%, #0a0a1a 100%);
+                z-index: -1;
+            }
+            
+            /* Show rotate overlay in portrait mode */
+            #rotate-overlay {
+                display: flex !important;
+            }
+        }
+        
+        /* Rotate device overlay - hidden by default, shown in portrait */
+        #rotate-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            z-index: 99999;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 30px;
+        }
+        #rotate-overlay .rotate-icon {
+            font-size: 80px;
+            animation: rotatePhone 2s ease-in-out infinite;
+            margin-bottom: 25px;
+        }
+        @keyframes rotatePhone {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-15deg); }
+            75% { transform: rotate(90deg); }
+        }
+        #rotate-overlay h2 {
+            color: #ffd700;
+            font-size: 28px;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+        #rotate-overlay p {
+            color: #e5e7eb;
+            font-size: 16px;
+            max-width: 300px;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+        #rotate-overlay .play-anyway-btn {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: #fff;
+            border: none;
+            padding: 12px 30px;
+            font-size: 14px;
+            font-weight: bold;
+            border-radius: 25px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        
+        /* ========== LOADING SCREEN ========== */
+        #loading-screen {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            transition: opacity 0.5s;
+        }
+        #loading-screen.hidden { opacity: 0; pointer-events: none; }
+        
+        .loading-logo {
+            max-width: 300px;
+            width: 80%;
+            margin-bottom: 20px;
+        }
+        .loading-title { font-size: 2.2em; color: #ffd700; text-shadow: 3px 3px 0 #8B4513; margin-bottom: 25px; }
+        .loading-bar-wrapper { position: relative; width: 300px; height: 50px; }
+        .loading-bar-bg { width: 100%; height: 25px; background: rgba(255,255,255,0.1); border-radius: 15px; border: 2px solid #4ecdc4; margin-top: 20px; }
+        .loading-bar { height: 100%; background: linear-gradient(90deg, #4ecdc4, #ffd700, #4ecdc4); background-size: 200% 100%; width: 0%; border-radius: 15px; animation: shimmer 1.5s infinite; transition: width 0.2s; }
+        @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+        .running-chicken { position: absolute; top: -5px; left: 0; font-size: 2em; transform: scaleX(-1); animation: chickenRun 0.2s steps(2) infinite; transition: left 0.2s; }
+        @keyframes chickenRun { 0%, 100% { transform: scaleX(-1) translateY(0); } 50% { transform: scaleX(-1) translateY(-5px); } }
+        .loading-text { margin-top: 12px; color: rgba(255,255,255,0.8); }
+        .loading-tip { margin-top: 20px; color: #4ecdc4; font-style: italic; max-width: 350px; text-align: center; font-size: 0.9em; padding: 0 20px; }
+        
+        /* ========== BACK BUTTON ========== */
+        .back-btn {
+            position: fixed;
+            top: 10px; left: 10px;
+            z-index: 1000;
+            background: rgba(0,0,0,0.6);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-size: 0.9em;
+            border: 1px solid rgba(255,255,255,0.2);
+            transition: all 0.3s;
+        }
+        .back-btn:hover { background: rgba(255,255,255,0.2); }
+        
+        /* ========== BREAK REMINDER ========== */
+        .break-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.9);
+            z-index: 10000;
+            align-items: center;
+            justify-content: center;
+        }
+        .break-overlay.active { display: flex; }
+        .break-card {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            border: 3px solid #4ecdc4;
+            border-radius: 25px;
+            padding: 35px;
+            max-width: 400px;
+            text-align: center;
+            color: white;
+            margin: 20px;
+        }
+        .break-icon { font-size: 4em; margin-bottom: 15px; }
+        .break-title { color: #ffd700; font-size: 1.6em; margin-bottom: 15px; }
+        .break-msg { margin-bottom: 15px; line-height: 1.5; }
+        .break-scripture { color: #4ecdc4; font-style: italic; margin-bottom: 20px; font-size: 0.95em; }
+        .break-btn {
+            background: #4ecdc4; color: #1a1a2e; border: none;
+            padding: 12px 25px; border-radius: 25px; font-size: 1em;
+            font-weight: bold; cursor: pointer; margin: 5px;
+        }
+        .break-btn.secondary { background: rgba(255,255,255,0.1); color: white; }
+        
+        /* ========== MOBILE ========== */
+        @media (max-width: 768px) {
+            .loading-title { font-size: 1.6em; }
+            .loading-bar-wrapper { width: 260px; }
+        }
+        
+        @supports (padding-top: env(safe-area-inset-top)) {
+            .back-btn { top: calc(10px + env(safe-area-inset-top)); left: calc(10px + env(safe-area-inset-left)); }
+        }
+        
+        /* Info icon tooltips for HUD elements */
+        .info-icon {
+            cursor: help;
+            font-size: 10px;
+            opacity: 0.6;
+            transition: all 0.2s;
+            pointer-events: auto;
+        }
+        .info-icon:hover {
+            opacity: 1;
+            transform: scale(1.3);
+        }
+        /* Custom tooltip styling */
+        .info-icon[title] {
+            position: relative;
+        }
+    </style>
+</head>
+<body>
+    <!-- FIX v44.3.25: Removed app install banner - only shows on index.html now -->
+
+    <!-- Shop/Help buttons are in game-hud below -->
+    
+    <!-- Help Modal -->
+    <div id="help-modal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.95);z-index:10000;align-items:center;justify-content:center;overflow-y:auto;">
+      <div style="background:linear-gradient(135deg,#1e293b,#0f172a);padding:25px;border-radius:15px;max-width:650px;width:95%;border:2px solid #3b82f6;margin:20px auto;max-height:95vh;overflow-y:auto;">
+        <h2 style="color:#ffd700;margin:0 0 15px 0;text-align:center;">🎯 HOW TO PLAY - WHACK-A-WOKE!</h2>
+        
+        <div style="color:#e2e8f0;font-size:12px;line-height:1.6;">
+          
+          <!-- THE MISSION -->
+          <div style="background:#1e3a5f;padding:12px;border-radius:8px;margin-bottom:15px;border-left:4px solid #ffd700;">
+            <p style="color:#ffd700;font-weight:bold;margin:0 0 8px 0;">🦅 THE MISSION:</p>
+            <p style="margin:0;">Fight through 12 scenes - from The Farm to The White House! Battle woke birds, demons, globalists, and invaders to protect President Trump!</p>
+          </div>
+          
+          <!-- NEW: GLOW SYSTEM -->
+          <div style="background:rgba(255,68,68,0.2);padding:10px;border-radius:8px;margin-bottom:15px;border:2px solid #ffd700;">
+            <p style="color:#ffd700;font-weight:bold;margin:0 0 8px 0;">🎯 TARGET IDENTIFICATION!</p>
+            
+            <!-- SYSTEM EXPLANATION -->
+            <div style="background:rgba(0,0,0,0.3);padding:6px;border-radius:4px;margin-bottom:8px;border:1px solid #60a5fa;">
+              <p style="color:#60a5fa;font-weight:bold;font-size:10px;margin:0 0 4px 0;">📌 GLOW = Target ID • SHIELD = Divine Protection</p>
+              <p style="margin:2px 0;font-size:9px;color:#aaa;">🛡️ Shield appears on humans/Trump when you aim near them!</p>
+            </div>
+            
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:10px;">
+              <p style="margin:2px 0;"><span style="color:#ff4444;">🔴 RED</span> = SHOOT!</p>
+              <p style="margin:2px 0;"><span style="color:#ff8800;">🟠 ORANGE</span> = ARREST!</p>
+              <p style="margin:2px 0;"><span style="color:#9933ff;">🟣 PURPLE</span> = BIBLE!</p>
+              <p style="margin:2px 0;"><span style="color:#22cc22;">🟢 GREEN</span> = FRIENDLY!</p>
+              <p style="margin:2px 0;"><span style="color:#3b82f6;">🔵 BLUE</span> = PROTECTED! 🛡️</p>
+              <p style="margin:2px 0;"><span style="color:#ffd700;">🟡 GOLD</span> = HOLY! 🛡️</p>
+              <p style="margin:2px 0;"><span style="color:#888;">⚪ NONE</span> = BE CAREFUL!</p>
+              <p style="margin:2px 0;"><span style="color:#ffd700;">🛡️ SHIELD</span> = Don't shoot!</p>
+            </div>
+            <p style="margin:6px 0 0 0;font-size:9px;color:#d2691e;text-align:center;">⚠️ NO GLOW = Danger! Eagles, hawks, dogs, cats have no glow - recognize them!</p>
+          </div>
+          
+          <!-- CONTROLS -->
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:15px;">
+            <div style="background:rgba(59,130,246,0.15);padding:10px;border-radius:8px;border-left:3px solid #3b82f6;">
+              <p style="color:#60a5fa;font-weight:bold;margin:0 0 5px 0;">🖱️ MOVEMENT:</p>
+              <p style="margin:2px 0;font-size:11px;">• <strong>WASD/Arrows</strong> = Move</p>
+              <p style="margin:2px 0;font-size:11px;">• <strong>W / ↑</strong> = Jump</p>
+              <p style="margin:2px 0;font-size:11px;">• <strong>S / ↓ / C</strong> = Crouch</p>
+              <p style="margin:2px 0;font-size:11px;">• <strong>Z</strong> = Go Prone</p>
+              <p style="margin:2px 0;font-size:11px;">• <strong>SHIFT</strong> = Sprint</p>
+            </div>
+            <div style="background:rgba(239,68,68,0.15);padding:10px;border-radius:8px;border-left:3px solid #ef4444;">
+              <p style="color:#f87171;font-weight:bold;margin:0 0 5px 0;">⚔️ COMBAT:</p>
+              <p style="margin:2px 0;font-size:11px;">• <strong>Space/Click</strong> = Shoot</p>
+              <p style="margin:2px 0;font-size:11px;">• <strong>F / K</strong> = Knife</p>
+              <p style="margin:2px 0;font-size:11px;">• <strong>B</strong> = Throw Bible</p>
+              <p style="margin:2px 0;font-size:11px;">• <strong>E</strong> = Arrest Globalists</p>
+              <p style="margin:2px 0;font-size:11px;">• <strong>Q</strong> = Shake off turds</p>
+            </div>
+          </div>
+          
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:15px;">
+            <div style="background:rgba(168,85,247,0.15);padding:10px;border-radius:8px;border-left:3px solid #a855f7;">
+              <p style="color:#c084fc;font-weight:bold;margin:0 0 5px 0;">✝️ SPECIAL:</p>
+              <p style="margin:2px 0;font-size:11px;">• <strong>Y</strong> = Deploy Bible</p>
+              <p style="margin:2px 0;font-size:11px;">• <strong>T</strong> = Lightning Strike</p>
+              <p style="margin:2px 0;font-size:11px;">• <strong>G</strong> = Holy Wind</p>
+              <p style="margin:2px 0;font-size:11px;">• <strong>M</strong> = Toggle Music</p>
+              <p style="margin:2px 0;font-size:11px;">• <strong>N</strong> = Toggle Sound</p>
+            </div>
+            <div style="background:rgba(34,197,94,0.15);padding:10px;border-radius:8px;border-left:3px solid #22c55e;">
+              <p style="color:#4ade80;font-weight:bold;margin:0 0 5px 0;">📱 MOBILE:</p>
+              <p style="margin:2px 0;font-size:11px;">• <strong>Left side</strong> = Joystick</p>
+              <p style="margin:2px 0;font-size:11px;">• <strong>Right tap</strong> = Shoot</p>
+              <p style="margin:2px 0;font-size:11px;">• <strong>Swipe up</strong> = Jump</p>
+              <p style="margin:2px 0;font-size:11px;">• <strong>Swipe down</strong> = Crouch</p>
+              <p style="margin:2px 0;font-size:11px;">• Use buttons for Bible</p>
+            </div>
+          </div>
+          
+          <!-- GAME LEVELS -->
+          <div style="background:rgba(255,215,0,0.15);padding:12px;border-radius:8px;margin-bottom:15px;border-left:4px solid #ffd700;">
+            <p style="color:#ffd700;font-weight:bold;margin:0 0 8px 0;">🗺️ 12 GAME LEVELS:</p>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:3px;font-size:11px;">
+              <p style="margin:2px 0;">1. Farm - Tutorial</p>
+              <p style="margin:2px 0;">2. Forest - Watch for animals</p>
+              <p style="margin:2px 0;">3. Lake - Waterfowl attack</p>
+              <p style="margin:2px 0;">4. Desert - Demons appear!</p>
+              <p style="margin:2px 0;">5. Mountain - High altitude</p>
+              <p style="margin:2px 0;">6. Snow - Cold weather</p>
+              <p style="margin:2px 0;">7. Western - Shootout</p>
+              <p style="margin:2px 0;">8. Beach - Coastal assault</p>
+              <p style="margin:2px 0;">9. City - Urban combat</p>
+              <p style="margin:2px 0;">10. Suburbs - Border battle</p>
+              <p style="margin:2px 0;color:#22c55e;">11. Christmas - Holiday!</p>
+              <p style="margin:2px 0;color:#ffd700;font-weight:bold;">12. WHITE HOUSE - Final!</p>
+            </div>
+          </div>
+          
+          <!-- GLOBALISTS -->
+          <div style="background:#3d1a1a;padding:12px;border-radius:8px;margin-bottom:15px;border-left:4px solid #ef4444;">
+            <p style="color:#ef4444;font-weight:bold;margin:0 0 8px 0;">🚔 ARREST GLOBALISTS:</p>
+            <p style="margin:0 0 5px 0;">Get close and press <strong>E</strong> to arrest! Hands up → Cuffed → Jailed!</p>
+            <p style="margin:2px 0;font-size:11px;">💉 Bill Gates • 🕴️ Obama • 📱 Hillary • 🎭 Zuckerberg</p>
+            <p style="margin:2px 0;font-size:11px;">🎷 Bill Clinton • 😴 Joe Biden • 💻 Hunter Biden</p>
+          </div>
+          
+          <!-- DEMONS -->
+          <div style="background:rgba(168,85,247,0.2);padding:12px;border-radius:8px;margin-bottom:15px;border-left:4px solid #a855f7;">
+            <p style="color:#c084fc;font-weight:bold;margin:0 0 8px 0;">👹 DEFEAT DEMONS:</p>
+            <p style="margin:0;">Regular bullets DON'T work! Press <strong>B</strong> to throw Holy Bible! Scripture appears when demons flee!</p>
+          </div>
+          
+          <!-- TRACTORS -->
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:15px;">
+            <div style="background:rgba(34,197,94,0.2);padding:10px;border-radius:8px;border:2px solid #22c55e;">
+              <p style="color:#22c55e;font-weight:bold;margin:0;font-size:12px;">🚜 GREEN = FRIEND</p>
+              <p style="margin:3px 0 0 0;font-size:11px;">Cleans turds! DON'T SHOOT!</p>
+            </div>
+            <div style="background:rgba(239,68,68,0.2);padding:10px;border-radius:8px;border:2px solid #ef4444;">
+              <p style="color:#ef4444;font-weight:bold;margin:0;font-size:12px;">🚜 RED = ENEMY</p>
+              <p style="margin:3px 0 0 0;font-size:11px;">Shoot tires 3x or use Bible!</p>
+            </div>
+          </div>
+          
+          <!-- AI HUNTERS -->
+          <div style="background:#1a3d2a;padding:12px;border-radius:8px;margin-bottom:15px;border-left:4px solid #f59e0b;">
+            <p style="color:#f59e0b;font-weight:bold;margin:0 0 8px 0;">🤖 AI BOT HUNTERS:</p>
+            <p style="margin:0;">AI hunters are competitors - they help fight but steal points! Race them to get kills first! Watch the scoreboard!</p>
+          </div>
+          
+          <!-- PROTECTED -->
+          <div style="background:rgba(59,130,246,0.15);padding:12px;border-radius:8px;margin-bottom:15px;border-left:4px solid #3b82f6;">
+            <p style="color:#60a5fa;font-weight:bold;margin:0 0 5px 0;">🛡️ GUARDIAN ANGEL SHIELD (Humans Only!):</p>
+            <p style="margin:0;font-size:11px;">🥾 Hikers • 🧑‍🌾 Farmers • 👧 Children • 🚶 Joggers • 🚜 Green Tractor • 🇺🇸 Trump</p>
+            <p style="color:#ffd700;font-size:10px;margin:8px 0 0 0;">When you aim near them, a GOLD BUBBLE appears! Wait for it to fade!</p>
+          </div>
+          
+          <!-- NO GLOW WARNING -->
+          <div style="background:rgba(139,69,19,0.2);padding:12px;border-radius:8px;margin-bottom:15px;border-left:4px solid #d2691e;">
+            <p style="color:#d2691e;font-weight:bold;margin:0 0 5px 0;">⚠️ NO GLOW = BE CAREFUL! (Penalty if shot!):</p>
+            <p style="margin:0;font-size:11px;">🦅 Eagles • 🦅 Hawks • 🦅 Falcons • 🐕 Dogs • 🐈 Cats • 🐰 Rabbits • 🦌 Deer</p>
+            <p style="color:#ff6666;font-size:10px;margin:8px 0 0 0;">These have NO glow - you must recognize them yourself!</p>
+          </div>
+          
+          <!-- STRATEGY -->
+          <div style="background:#2d2a1a;padding:12px;border-radius:8px;margin-bottom:15px;border-left:4px solid #ffd700;">
+            <p style="color:#ffd700;font-weight:bold;margin:0 0 8px 0;">🎯 PRO TIPS:</p>
+            <p style="margin:2px 0;font-size:11px;">• 🔴 RED = Shoot! 🛡️ SHIELD = Wait! ⚪ NO GLOW = Careful!</p>
+            <p style="margin:2px 0;font-size:11px;">• Keep moving - don't be a target!</p>
+            <p style="margin:2px 0;font-size:11px;">• Crouch (S/↓) to duck under bird turds!</p>
+            <p style="margin:2px 0;font-size:11px;">• Save Bibles for demons!</p>
+            <p style="margin:2px 0;font-size:11px;">• Press M to mute music, N to mute sounds</p>
+          </div>
+          
+          <p style="text-align:center;color:#ffd700;font-style:italic;margin:0;">✝️ "Stand for truth. Defend the nation. God Bless America!" 🦅</p>
+        </div>
+        <button onclick="closeHelpModal()" style="margin-top:15px;width:100%;background:linear-gradient(135deg,#3b82f6,#1e40af);color:#fff;border:none;padding:14px;border-radius:8px;font-size:16px;font-weight:bold;cursor:pointer;">🦅 LET'S DEFEND AMERICA! 🦅</button>
+      </div>
+    </div>
+    
+    <script>
+      function showHelpModal() {
+        document.getElementById('help-modal').style.display = 'flex';
+      }
+      function closeHelpModal() {
+        document.getElementById('help-modal').style.display = 'none';
+      }
+      function showQuickShop() {
+        // Try multiple possible game instance references
+        var game = window.gameInstance || window.game;
+        if (game && game.scene && game.scene.scenes[0]) {
+          var scene = game.scene.scenes[0];
+          if (scene.openQuickShop) {
+            scene.openQuickShop();
+          } else if (scene.toggleQuickShop) {
+            scene.toggleQuickShop();
+          } else {
+            alert('Shop not available yet!');
+          }
+        } else {
+          alert('Shop available during gameplay!');
+        }
+      }
+    </script>
+    
+    <!-- ROTATE DEVICE OVERLAY (Portrait Mode) -->
+    <div id="rotate-overlay">
+        <div class="rotate-icon">📱➡️📱</div>
+        <h2>🔄 ROTATE YOUR DEVICE!</h2>
+        <p>Whack A Woke! plays best in <strong>LANDSCAPE MODE</strong> (horizontal).</p>
+        <p>Please rotate your phone sideways for the best gaming experience!</p>
+        <div style="font-size:60px;margin:15px 0;">
+            <span style="display:inline-block;transform:rotate(90deg);">📱</span>
+        </div>
+        <p style="color:#ffd700;font-size:14px;">✨ Full screen • All controls visible • Better aiming!</p>
+        <button class="play-anyway-btn" onclick="document.getElementById('rotate-overlay').style.display='none'">
+            Play Anyway (Portrait)
+        </button>
+    </div>
+    
+    <!-- Loading Screen -->
+    <div id="loading-screen">
+        <img src="https://birdturds.com/logo.png" alt="BIRDTURDS" class="loading-logo"
+             onerror="this.style.display='none'">
+        <div class="loading-title">🎯 WHACK A WOKE! 🐦<span class="turd-emoji"></span></div>
+        <div class="loading-bar-wrapper">
+            <div class="running-chicken" id="chicken">🐔</div>
+            <div class="loading-bar-bg">
+                <div class="loading-bar" id="loadBar"></div>
+            </div>
+        </div>
+        <div class="loading-text" id="loadText">Loading...</div>
+        <div class="loading-tip" id="loadTip">💡 Green tractors are friends! Jump in the bucket!</div>
+    </div>
+    
+    <!-- Game Container -->
+    <div id="game-container"></div>
+    
+    <!-- GermProof Ad Banner - FIX v44.3.96: Skinnier, horizontal layout -->
+    <div id="germproof-wrap" style="
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 50;
+        background: linear-gradient(90deg, #0369a1 0%, #0284c7 100%);
+        border-top: 2px solid #0ea5e9;
+    ">
+      <a href="https://germproof.com/germproof-chelated-silver-spray" target="_blank" style="display:flex;width:100%;text-decoration:none;color:#fff;padding:8px 20px;align-items:center;justify-content:space-between;gap:15px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <img src="/germproof-logo.gif" alt="GermProof" style="height:32px;width:auto;filter:brightness(1.2);" onerror="this.outerHTML='🛡️'">
+          <span style="font-size:14px;font-weight:800;">GermProof™ – Gamers' Protection!</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:15px;flex-wrap:nowrap;">
+          <span style="font-size:11px;opacity:0.9;white-space:nowrap;">Chelated Silver Spray</span>
+          <span style="font-size:11px;opacity:0.9;white-space:nowrap;">• Antibacterial Controller Protection</span>
+          <span style="font-size:11px;opacity:0.9;white-space:nowrap;">• Heals Cuts & Bug Bites</span>
+          <span style="font-size:11px;opacity:0.9;white-space:nowrap;">• Made in USA 🇺🇸</span>
+        </div>
+        <span style="background:#fff;color:#0369a1;padding:6px 14px;border-radius:999px;font-size:12px;font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,0.2);white-space:nowrap;">SHOP →</span>
+      </a>
+    </div>
+    
+    <!-- Script to hide ads if no_ads purchased -->
+    <script>
+    (function checkNoAds() {
+      try {
+        const state = JSON.parse(localStorage.getItem('birdturds_state') || '{}');
+        const owned = state.ownedItems || [];
+        if (owned.includes('no_ads')) {
+          const adBanner = document.getElementById('germproof-wrap');
+          if (adBanner) adBanner.style.display = 'none';
+          console.log('✅ No-ads purchased - hiding banner');
+        }
+      } catch(e) { console.warn('Ad check error:', e); }
+    })();
+    </script>
+    
+    <!-- GAME HUD - Score, Health, etc -->
+    <div id="game-hud" style="
+        position: fixed;
+        top: 10px;
+        left: 10px;
+        right: 10px;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        z-index: 100;
+        pointer-events: none;
+        font-family: 'Arial Black', sans-serif;
+    ">
+        <!-- Left side: Logo, Score & Level -->
+        <div style="display:flex;flex-direction:column;gap:5px;">
+            <!-- Logo links to home - UNIFORM 80px like index -->
+            <a href="index.html" style="pointer-events:auto;" title="Back to Home">
+                <img src="/logo.png" alt="Whack A Woke!" style="height:100px;width:auto;border-radius:8px;opacity:0.95;" onerror="this.style.display='none'">
+            </a>
+            <div style="background:rgba(0,0,0,0.7);padding:8px 15px;border-radius:10px;border:2px solid #ffd700;display:flex;align-items:center;gap:6px;">
+                <span style="color:#ffd700;font-size:14px;">SCORE:</span>
+                <span id="hud-score" style="color:#fff;font-size:20px;">0</span>
+                <span class="info-icon" title="Your total points! Shoot birds to earn points. Bosses give bonus points!">ℹ️</span>
+            </div>
+            <div style="background:rgba(0,0,0,0.7);padding:6px 12px;border-radius:8px;border:1px solid #4ecdc4;display:flex;align-items:center;gap:6px;">
+                <span style="color:#4ecdc4;font-size:12px;">LEVEL:</span>
+                <span id="hud-level" style="color:#fff;font-size:14px;">1</span>
+                <div style="width:60px;height:6px;background:#333;border-radius:3px;margin-left:5px;">
+                    <div id="hud-level-fill" style="width:0%;height:100%;background:linear-gradient(90deg,#4ecdc4,#22c55e);border-radius:3px;"></div>
+                </div>
+                <span class="info-icon" title="Current zone (1-12). Kill all birds to advance to next level!">ℹ️</span>
+            </div>
+            <!-- Birds Counter - shows progress to next level -->
+            <div style="background:rgba(0,0,0,0.7);padding:6px 12px;border-radius:8px;border:1px solid #f59e0b;display:flex;align-items:center;gap:6px;">
+                <span style="color:#f59e0b;font-size:12px;">🎯 BIRDS:</span>
+                <span id="hud-birds-left" style="color:#fff;font-size:14px;">0/10</span>
+                <span class="info-icon" title="Birds killed this level. Kill all to advance!">ℹ️</span>
+            </div>
+            <!-- Turd Meter -->
+            <div style="background:rgba(0,0,0,0.7);padding:6px 12px;border-radius:8px;border:1px solid #a16207;display:flex;align-items:center;gap:6px;">
+                <span style="color:#a16207;font-size:12px;">💥 TURD:</span>
+                <div style="width:60px;height:6px;background:#333;border-radius:3px;display:inline-block;vertical-align:middle;">
+                    <div id="hud-turd-fill" style="width:0%;height:100%;background:linear-gradient(90deg,#a16207,#ca8a04);border-radius:3px;transition:width 0.3s;"></div>
+                </div>
+                <span class="info-icon" title="Turd damage meter. Get hit by turds and it fills up. 100% = GAME OVER! Dodge turds!">ℹ️</span>
+            </div>
+        </div>
+        
+        <!-- Right side: Health, Ammo, Coins, Shop, Help -->
+        <div style="display:flex;flex-direction:column;gap:5px;align-items:flex-end;">
+            <!-- Shop & Help buttons row -->
+            <div style="display:flex;gap:5px;pointer-events:auto;">
+                <button onclick="showQuickShop()" style="background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;border:none;padding:6px 12px;border-radius:8px;font-size:11px;font-weight:bold;cursor:pointer;" title="Buy upgrades, weapons, and power-ups with your TurdCoins!">🛒 Shop</button>
+                <button onclick="showHelpModal()" style="background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff;border:none;padding:6px 12px;border-radius:8px;font-size:11px;font-weight:bold;cursor:pointer;" title="View game controls, tips, and how to play!">❓ Help</button>
+            </div>
+            <!-- Health bar -->
+            <div style="background:rgba(0,0,0,0.7);padding:6px 12px;border-radius:8px;border:1px solid #ef4444;display:flex;align-items:center;gap:6px;">
+                <span style="color:#ef4444;font-size:11px;">❤️</span>
+                <div style="width:80px;height:8px;background:#333;border-radius:4px;display:inline-block;vertical-align:middle;">
+                    <div id="hud-health-fill" style="width:100%;height:100%;background:linear-gradient(90deg,#22c55e,#16a34a);border-radius:4px;transition:width 0.3s;"></div>
+                </div>
+                <span class="info-icon" title="Your health! Get hit by dangerous animals or vehicles and it goes down. 0% = GAME OVER!">ℹ️</span>
+            </div>
+            <!-- Ammo bar -->
+            <div style="background:rgba(0,0,0,0.7);padding:6px 12px;border-radius:8px;border:1px solid #facc15;display:flex;align-items:center;gap:8px;">
+                <span style="color:#facc15;font-size:11px;">🔫</span>
+                <div style="width:50px;height:6px;background:#333;border-radius:3px;">
+                    <div id="hud-ammo-fill" style="width:100%;height:100%;background:linear-gradient(90deg,#facc15,#eab308);border-radius:3px;"></div>
+                </div>
+                <span id="hud-ammo-text" style="color:#fff;font-size:11px;">30/30</span>
+                <span class="info-icon" title="Ammunition! Each shot uses 1 ammo. Collect ammo boxes to refill. Press R to reload!">ℹ️</span>
+            </div>
+            <!-- Coins -->
+            <div style="background:rgba(0,0,0,0.7);padding:5px 10px;border-radius:8px;border:1px solid #ffd700;display:flex;align-items:center;gap:6px;">
+                <span style="color:#ffd700;font-size:11px;">🪙</span>
+                <span id="hud-coins" style="color:#ffd700;font-size:12px;">0</span>
+                <span class="info-icon" title="TurdCoins! Earn by killing birds or buy in Shop. Spend on upgrades, weapons & power-ups!">ℹ️</span>
+            </div>
+            <!-- FIX v44.3.27: Music Toggle Button -->
+            <button id="music-toggle-btn" onclick="toggleGameMusic()" style="background:rgba(0,0,0,0.7);padding:5px 10px;border-radius:8px;border:1px solid #22c55e;color:#fff;font-size:14px;cursor:pointer;" title="Toggle Music (M key)">🎵</button>
+            <button id="sound-toggle-btn" onclick="toggleGameSound()" style="background:rgba(0,0,0,0.7);padding:5px 10px;border-radius:8px;border:1px solid #22c55e;color:#fff;font-size:14px;cursor:pointer;" title="Toggle Sound (N key)">🔊</button>
+        </div>
+    </div>
+    
+    <script>
+    // FIX v44.3.27: Music/Sound toggle functions
+    function toggleGameMusic() {
+        if (window.game && window.game.scene && window.game.scene.scenes[0]) {
+            window.game.scene.scenes[0].toggleMusic();
+            updateMusicButton();
+        }
+    }
+    function toggleGameSound() {
+        if (window.game && window.game.scene && window.game.scene.scenes[0]) {
+            window.game.scene.scenes[0].toggleSound();
+            updateSoundButton();
+        }
+    }
+    function updateMusicButton() {
+        const btn = document.getElementById('music-toggle-btn');
+        const enabled = localStorage.getItem('birdturds_music') !== 'false';
+        if (btn) btn.textContent = enabled ? '🎵' : '🔇';
+    }
+    function updateSoundButton() {
+        const btn = document.getElementById('sound-toggle-btn');
+        const enabled = localStorage.getItem('birdturds_sound') !== 'false';
+        if (btn) btn.textContent = enabled ? '🔊' : '🔇';
+    }
+    // Update buttons on load
+    setTimeout(() => { updateMusicButton(); updateSoundButton(); }, 100);
+    </script>
+    
+    <!-- Turd Meter moved to left HUD - this div kept for backwards compatibility -->
+    <div id="turd-meter" style="display:none;"></div>
+
+    
+    <!-- Break Reminder -->
+    <div class="break-overlay" id="breakOverlay">
+        <div class="break-card">
+            <div class="break-icon">⏰</div>
+            <div class="break-title">Time for a Quick Break!</div>
+            <div class="break-msg" id="breakMsg">You've been playing for a while. How about a stretch?</div>
+            <div class="break-scripture" id="breakScripture"></div>
+            <button class="break-btn" onclick="takeBreak()">✓ Take a Break</button>
+            <button class="break-btn secondary" onclick="snoozeBreak()">5 More Minutes</button>
+        </div>
+    </div>
+    
+    <!-- System Scripts -->
+    <script src="js/systems/comic-bubble-voices.js?v=44.3.37"></script>
+    <script src="js/systems/sprite-border-helper.js?v=44.3.37"></script>
+    <script src="js/systems/game-patch-v41.js?v=44.3.37"></script>
+    <script src="js/systems/tranquilizer-mode.js?v=44.3.37"></script>
+    <script src="js/systems/game-over-fixes.js?v=44.3.37"></script>
+    <script src="js/systems/sprite-animations.js?v=44.3.37"></script>
+    <script src="js/systems/mobile-text-popup.js?v=44.3.37"></script>
+    <script src="js/systems/elevenlabs-voice.js?v=44.3.37"></script>
+    <script src="js/systems/performance-optimizations.js?v=44.3.37"></script>
+    <script src="js/systems/game-fixes-v41.js?v=44.3.37"></script>
+    <script src="js/systems/game-integration-v41.js?v=44.3.37"></script>
+    
+    <!-- Main Game -->
+    <!-- v43.14: Read URL parameters from index.html redirect -->
+    <script>
+    (function() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('h')) localStorage.setItem('birdturds_character', params.get('h'));
+      if (params.get('l')) localStorage.setItem('birdturds_level', params.get('l'));
+      if (params.get('lk')) localStorage.setItem('birdturds_level_key', params.get('lk'));
+      if (params.get('d')) localStorage.setItem('birdturds_difficulty', params.get('d'));
+      if (params.get('m')) localStorage.setItem('birdturds_mode', params.get('m'));
+      if (params.get('bots')) localStorage.setItem('birdturds_bot_count', params.get('bots'));
+      console.log('🎮 URL params loaded:', params.toString());
+    })();
+    </script>
+    
+    <!-- Main game script - direct include -->
+    <script src="js/game.js?v=44.3.101"></script>
+    
+    <!-- Auto-start bootstrap (Option A) with double-start guard and retry logic -->
+    <script>
+    (function(){
+      // Prevent double start across reloads or accidental calls
+      window.__birdturds_started = window.__birdturds_started || false;
+
+      function tryAutoStart() {
+        try {
+          if (window.__birdturds_started) {
+            console.log('🎮 Game already started, skipping.');
+            return;
+          }
+          if (typeof window.startWhackAWokeGame === 'function') {
+            window.__birdturds_started = true;
+            console.log('🎮 Found startWhackAWokeGame, calling...');
+            
+            // FIX v43.22.62: Immediately hide loading screen before starting
+            var ls = document.getElementById('loading-screen');
+            if (ls) {
+              ls.classList.add('hidden');
+              // Also set display none after transition
+              setTimeout(() => { if (ls) ls.style.display = 'none'; }, 600);
+            }
+            
+            try {
+              window.startWhackAWokeGame();
+              console.log('🎮 Game started successfully!');
+            } catch (err) {
+              console.error('🎮 Error while starting game:', err);
+              // Show error on loading screen
+              if (ls) {
+                ls.classList.remove('hidden');
+                ls.style.display = 'flex';
+              }
+              var s = document.getElementById('loadText');
+              if (s) s.textContent = 'Game failed to start — please reload.';
+            }
+          } else {
+            // Poll a few times then give up
+            var retries = 0;
+            var maxRetries = 10;
+            var interval = setInterval(function(){
+              retries++;
+              if (typeof window.startWhackAWokeGame === 'function') {
+                clearInterval(interval);
+                tryAutoStart();
+              } else if (retries >= maxRetries) {
+                clearInterval(interval);
+                console.warn('🎮 startWhackAWokeGame not found after ' + maxRetries + ' retries');
+                var s = document.getElementById('loadText');
+                if (s) s.textContent = 'Game bootstrap not found - check console.';
+              }
+            }, 200);
+          }
+        } catch (e) {
+          console.error('🎮 Auto-start bootstrap error:', e);
+          var s = document.getElementById('loadText');
+          if (s) s.textContent = 'Auto-start error - see console.';
+        }
+      }
+
+      // Auto-start on window load
+      window.addEventListener('load', tryAutoStart);
+    })();
+    </script>
+    
+    <script>
+        // ========== VIEWPORT FIX FOR MOBILE ==========
+        function setVH() {
+            const vh = window.innerHeight * 0.01;
+            document.documentElement.style.setProperty('--vh', `${vh}px`);
+        }
+        setVH();
+        window.addEventListener('resize', setVH);
+        window.addEventListener('orientationchange', () => setTimeout(setVH, 100));
+        
+        // ========== LOADING SCREEN ==========
+        const tips = [
+            "💡 Green tractors are friends! Jump in the bucket!",
+            "🎯 Protected species (eagles, doves) = -50 points!",
+            "📱 Wake up phone zombies for +50 points!",
+            "📖 Bible pickups give you a protective shield!",
+            "🐄 Bounce on farm animals for height boosts!",
+            "👼 Call the Angel when demons appear!",
+            "💧 Stay hydrated! Gaming is a sport!",
+            "🌿 Park mode = tranquilizers only!",
+            "🙏 A joyful heart is good medicine! - Proverbs 17:22",
+            "🎯 Capture snipers for +800 points!",
+            "🐦 41 bird species to discover!",
+            "✝️ He's a lost soul, not an enemy!",
+            "🚜 Red tractors = DANGER! Shoot the tires!",
+            "🏆 Complete all 13 levels to win!"
+        ];
+        let tipIdx = 0, loadProg = 0;
+        
+        // FIX v43.22.65: Much faster loading animation
+        function updateLoad() {
+            loadProg += 25 + Math.random() * 30; // MUCH faster progress
+            if (loadProg > 100) loadProg = 100;
+            
+            const bar = document.getElementById('loadBar');
+            const chicken = document.getElementById('chicken');
+            const text = document.getElementById('loadText');
+            
+            if (bar) bar.style.width = loadProg + '%';
+            if (chicken) chicken.style.left = Math.min(loadProg * 2.4, 240) + 'px';
+            if (text) text.textContent = `Loading... ${Math.floor(loadProg)}%`;
+            
+            if (loadProg >= 100) {
+                if (text) text.textContent = 'Starting! 🎮';
+                if (chicken) chicken.textContent = '🐔💨';
+            } else {
+                setTimeout(updateLoad, 50); // Much faster updates
+            }
+        }
+        
+        function rotateTips() {
+            tipIdx = (tipIdx + 1) % tips.length;
+            document.getElementById('loadTip').textContent = tips[tipIdx];
+        }
+        
+        // ========== BREAK REMINDER ==========
+        const breakMsgs = [
+            { msg: "Your spine wants to be straight! 🧘", scripture: "Your body is a temple. — 1 Cor 6:19" },
+            { msg: "20-20-20 rule! Look 20ft away for 20 seconds! 👁️", scripture: "The eye is the lamp of the body. — Matt 6:22" },
+            { msg: "Drink some water! Your brain is 75% H2O! 💧", scripture: "Whoever drinks the water I give will never thirst. — John 4:14" },
+            { msg: "Quick stretch! Even 30 seconds helps! 💪", scripture: "I can do all things through Christ. — Phil 4:13" },
+            { msg: "Step outside for fresh air! 🌿", scripture: "The heavens declare the glory of God. — Psalm 19:1" }
+        ];
+        let breakTimer = null;
+        
+        function startBreakTimer() {
+            breakTimer = setTimeout(showBreak, 20 * 60 * 1000); // 20 minutes
+        }
+        
+        function showBreak() {
+            const b = breakMsgs[Math.floor(Math.random() * breakMsgs.length)];
+            document.getElementById('breakMsg').textContent = b.msg;
+            document.getElementById('breakScripture').textContent = `"${b.scripture}"`;
+            document.getElementById('breakOverlay').classList.add('active');
+            // Pause game
+            if (window.game?.scene) try { window.game.scene.pause('GameScene'); } catch(e){}
+        }
+        
+        function takeBreak() {
+            document.getElementById('breakOverlay').classList.remove('active');
+            startBreakTimer();
+            resumeGame();
+        }
+        
+        function snoozeBreak() {
+            document.getElementById('breakOverlay').classList.remove('active');
+            resumeGame();
+            breakTimer = setTimeout(showBreak, 5 * 60 * 1000);
+        }
+        
+        function resumeGame() {
+            if (window.game?.scene) try { window.game.scene.resume('GameScene'); } catch(e){}
+        }
+        
+        // ========== SERVICE WORKER (PWA) with update notification ==========
+        // FIX v43.22.65: Disable service worker to prevent reload loops
+        // Service workers were causing constant reloading between screens
+        if ('serviceWorker' in navigator) {
+            // Unregister any existing service workers
+            navigator.serviceWorker.getRegistrations().then(regs => {
+                regs.forEach(reg => {
+                    reg.unregister();
+                    console.log('🗑️ Unregistered SW to prevent reload loops');
+                });
+            });
+        }
+        
+        // ========== INIT ==========
+        document.addEventListener('DOMContentLoaded', () => {
+            updateLoad();
+            setInterval(rotateTips, 3000);
+            startBreakTimer();
+        });
+    </script>
+
+<script>
+  // Firebase Config
+  const firebaseConfig = {
+    apiKey: "AIzaSyCCGrQz9Y0qobMWgkv7A9UHQUQ-n4_H2x0",
+    authDomain: "birdturds-a9e0b.firebaseapp.com",
+    projectId: "birdturds-a9e0b",
+    storageBucket: "birdturds-a9e0b.firebasestorage.app",
+    messagingSenderId: "749367634086",
+    appId: "1:749367634086:web:2ac4da95a0ed12832f6c67",
+    databaseURL: "https://birdturds-a9e0b-default-rtdb.firebaseio.com"
+  };
+  
+  // Initialize Firebase if not already done
+  if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+  }
+</script>
+
+<!-- Multiplayer System -->
+<script src="js/multiplayer.js?v=44.3.37"></script>
+<script src="js/multiplayer-ui.js?v=44.3.37"></script>
+
+<script>
+  // BT_AUTO_START_GAME - start the Phaser game when play.html is loaded
+  document.addEventListener('DOMContentLoaded', function () {
+    const urlParams = new URLSearchParams(window.location.search);
+    const isMultiplayer = urlParams.get('multiplayer') === 'true';
+    const roomCode = urlParams.get('room');
+    
+    if (isMultiplayer && roomCode && window.multiplayer) {
+      console.log('🌐 Joining multiplayer room:', roomCode);
+    }
+    console.log('🎮 play.html ready');
+  });
+</script>
+
+<!-- Global friendly error handler (Copilot recommendation) -->
+<script>
+  window.addEventListener('error', function(event) {
+    try {
+      console.error('🎮 Global Error:', event.error || event.message, event);
+      var s = document.getElementById('loadText');
+      if (s && s.textContent.indexOf('error') === -1) {
+        s.textContent = 'A script error occurred. Please reload the page.';
+      }
+    } catch(e) { /* swallow */ }
+  });
+
+  window.addEventListener('unhandledrejection', function(ev){
+    try {
+      console.error('🎮 Unhandled Rejection:', ev.reason);
+      var s = document.getElementById('loadText');
+      if (s && s.textContent.indexOf('error') === -1) {
+        s.textContent = 'A loading error occurred. Please reload.';
+      }
+    } catch(e) { /* swallow */ }
+  });
+</script>
+
+<!-- FIX v43.21: Mobile viewport resize handler -->
+<script>
+(function(){
+  // Update CSS custom property for dynamic viewport height (fixes mobile browser bars)
+  function updateVH() {
+    const vh = window.innerHeight * 0.01;
+    document.documentElement.style.setProperty('--vh', vh + 'px');
+    document.documentElement.style.setProperty('--real-vh', window.innerHeight + 'px');
+  }
+  
+  // Run on load and resize
+  updateVH();
+  window.addEventListener('resize', updateVH);
+  window.addEventListener('orientationchange', function() {
+    setTimeout(updateVH, 100);
+    setTimeout(updateVH, 300); // Double update for slow browsers
+  });
+  
+  // Force Phaser to resize on orientation change
+  window.addEventListener('orientationchange', function() {
+    setTimeout(function() {
+      if (window.gameInstance && window.gameInstance.scale) {
+        window.gameInstance.scale.refresh();
+      }
+    }, 250);
+  });
+  
+  // Hide preloader after game starts
+  window.addEventListener('load', function() {
+    setTimeout(function() {
+      const preloader = document.getElementById('bt-preload-overlay');
+      if (preloader) preloader.style.display = 'none';
+    }, 2000);
+  });
+})();
+</script>
+</body>
+</html>

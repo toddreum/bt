@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>⛪ Find a Spirit-Filled Church | BirdTurds.com - Whack-A-Woke!</title>
+  <link rel="icon" type="image/png" href="/logo.png">
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:linear-gradient(135deg,#0f172a,#1e293b);min-height:100vh;color:#e2e8f0}
+    
+    /* Header */
+    header{background:linear-gradient(90deg,#111827,#1f2937);padding:15px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:15px;border-bottom:3px solid #f59e0b}
+    .logo-section{display:flex;align-items:center;gap:12px}
+    .logo-section img{height:50px;width:auto;filter:drop-shadow(0 2px 6px rgba(250,204,21,0.4))}
+    .logo-section .brand{display:flex;flex-direction:column}
+    .logo-section .brand-name{color:#f59e0b;font-size:20px;font-weight:800}
+    .logo-section .brand-slogan{color:#9ca3af;font-size:11px}
+    
+    nav{display:flex;gap:10px;flex-wrap:wrap}
+    nav a{padding:10px 18px;border-radius:20px;text-decoration:none;font-weight:600;font-size:13px;transition:all 0.2s}
+    nav a.play{background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff}
+    nav a.about{background:linear-gradient(135deg,#3b82f6,#1d4ed8);color:#fff}
+    nav a.shop{background:linear-gradient(135deg,#f59e0b,#d97706);color:#000}
+    nav a.news{background:linear-gradient(135deg,#dc2626,#b91c1c);color:#fff}
+    nav a.churches{background:linear-gradient(135deg,#f59e0b,#d97706);color:#000;box-shadow:0 0 15px rgba(245,158,11,0.5)}
+    nav a:hover{transform:translateY(-2px)}
+    
+    /* Main */
+    main{max-width:1200px;margin:0 auto;padding:30px 20px}
+    
+    h1{color:#f59e0b;font-size:28px;margin-bottom:10px;display:flex;align-items:center;gap:12px}
+    .subtitle{color:#9ca3af;margin-bottom:25px}
+    
+    /* Tabs */
+    .tabs{display:flex;gap:10px;margin-bottom:25px;flex-wrap:wrap}
+    .tab{padding:12px 24px;border-radius:25px;background:#1e293b;color:#94a3b8;border:2px solid #334155;cursor:pointer;font-weight:600;transition:all 0.2s}
+    .tab:hover{border-color:#f59e0b}
+    .tab.active{background:linear-gradient(135deg,#f59e0b,#d97706);color:#000;border-color:#f59e0b}
+    
+    /* Search */
+    .search-box{display:flex;gap:15px;margin-bottom:20px;flex-wrap:wrap}
+    .search-box input{flex:1;min-width:250px;padding:14px 20px;border-radius:25px;border:2px solid #334155;background:#0f172a;color:#fff;font-size:15px}
+    .search-box input:focus{outline:none;border-color:#f59e0b}
+    .search-box button{padding:14px 28px;border-radius:25px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#000;border:none;font-weight:700;cursor:pointer}
+    
+    /* Filters */
+    .filters{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:25px}
+    .filter{display:flex;align-items:center;gap:6px;padding:8px 16px;background:#1e293b;border-radius:20px;border:1px solid #334155;cursor:pointer}
+    .filter input{accent-color:#f59e0b}
+    .filter label{color:#94a3b8;font-size:13px;cursor:pointer}
+    
+    /* Section Headers */
+    .section-header{color:#f59e0b;font-size:18px;margin:25px 0 15px;padding-bottom:10px;border-bottom:2px solid #334155;display:flex;align-items:center;gap:10px}
+    
+    /* Grid */
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
+    
+    /* Cards */
+    .card{background:linear-gradient(135deg,#1e293b,#0f172a);border:2px solid #334155;border-radius:16px;padding:20px;transition:all 0.3s}
+    .card:hover{border-color:#f59e0b;transform:translateY(-3px);box-shadow:0 10px 30px rgba(0,0,0,0.3)}
+    .card h3{color:#fff;font-size:16px;margin-bottom:8px}
+    .card p{color:#94a3b8;font-size:13px;margin:4px 0}
+    .card .tag{display:inline-block;padding:4px 10px;background:rgba(245,158,11,0.2);color:#f59e0b;border-radius:12px;font-size:11px;margin:3px 3px 0 0}
+    .card a{color:#3b82f6;text-decoration:none;font-size:13px}
+    .card a:hover{text-decoration:underline}
+    
+    /* Loading & Empty */
+    .loading{text-align:center;padding:40px}
+    .spinner{width:40px;height:40px;border:3px solid #334155;border-top-color:#f59e0b;border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 15px}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    
+    .empty-state{text-align:center;padding:40px;color:#64748b}
+    
+    /* Populate Button */
+    .populate-btn{background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;border:none;padding:16px 32px;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;margin:20px auto;display:block;transition:all 0.2s}
+    .populate-btn:hover{transform:scale(1.05);box-shadow:0 6px 20px rgba(34,197,94,0.4)}
+    
+    /* Submit Section */
+    .submit-section{background:linear-gradient(135deg,#1e293b,#0f172a);border:2px solid #f59e0b;border-radius:16px;padding:25px;margin-top:30px;text-align:center}
+    .submit-section h3{color:#f59e0b;margin-bottom:10px}
+    .submit-section p{color:#9ca3af;margin-bottom:15px}
+    .submit-btn{display:inline-block;padding:12px 24px;margin:5px;border-radius:25px;text-decoration:none;font-weight:600;transition:all 0.2s}
+    .submit-btn.church{background:linear-gradient(135deg,#8b5cf6,#7c3aed);color:#fff}
+    .submit-btn.event{background:linear-gradient(135deg,#ec4899,#db2777);color:#fff}
+    .submit-btn:hover{transform:translateY(-2px)}
+    
+    /* Modal */
+    .modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.8);display:none;align-items:center;justify-content:center;z-index:1000;padding:20px}
+    .modal.active{display:flex}
+    .modal-content{background:#1e293b;border-radius:16px;padding:30px;max-width:500px;width:100%;max-height:90vh;overflow-y:auto}
+    .modal-content h2{color:#f59e0b;margin-bottom:20px}
+    .modal-content label{display:block;color:#94a3b8;margin:15px 0 5px;font-size:13px}
+    .modal-content input,.modal-content textarea,.modal-content select{width:100%;padding:12px;border-radius:8px;border:2px solid #334155;background:#0f172a;color:#fff;font-size:14px}
+    .modal-content input:focus,.modal-content textarea:focus,.modal-content select:focus{outline:none;border-color:#f59e0b}
+    .modal-content textarea{min-height:80px;resize:vertical}
+    .modal-buttons{display:flex;gap:10px;margin-top:20px}
+    .modal-buttons button{flex:1;padding:12px;border-radius:8px;font-weight:600;cursor:pointer;border:none}
+    .modal-buttons .submit{background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff}
+    .modal-buttons .cancel{background:#334155;color:#fff}
+    
+    /* Footer */
+    footer{text-align:center;padding:30px;border-top:1px solid #334155;margin-top:40px;color:#64748b;font-size:12px}
+    footer a{color:#f59e0b}
+    
+    /* Tab Content */
+    .tab-content{display:none}
+    .tab-content.active{display:block}
+    
+    @media(max-width:600px){
+      header{justify-content:center;text-align:center}
+      .logo-section{flex-direction:column}
+      nav{justify-content:center}
+      h1{font-size:22px;justify-content:center;flex-wrap:wrap}
+      .grid{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo-section">
+    <a href="/"><img src="/logo.png" alt="BirdTurds" onerror="this.style.display='none'"></a>
+    <div class="brand">
+      <span class="brand-name">🎯 Whack-A-Woke!</span>
+      <span class="brand-slogan">BirdTurds.com - Be Awake, not A Woke!</span>
+    </div>
+  </div>
+  <nav>
+    <a href="/" class="play">🎮 Play</a>
+    <a href="/about.html" class="about">📖 About</a>
+    <a href="/shop.html" class="shop">🛒 Shop</a>
+    <a href="/news.html" class="news">📰 News</a>
+    <a href="/churches.html" class="churches">⛪ Churches</a>
+  </nav>
+</header>
+
+<main>
+  <h1>⛪ FIND A SPIRIT-FILLED CHURCH</h1>
+  <p class="subtitle">Looking for a Bible-believing, non-woke church? Here are some recommended congregations that preach the full Gospel!</p>
+  
+  <div class="tabs">
+    <div class="tab active" onclick="showTab('churches')">⛪ Churches</div>
+    <div class="tab" onclick="showTab('events')">📅 Events</div>
+    <div class="tab" onclick="showTab('youth')">🎓 Youth Groups</div>
+    <div class="tab" onclick="showTab('bulletins')">📌 Bulletins</div>
+  </div>
+  
+  <div class="search-box">
+    <input type="text" id="search-input" placeholder="Enter city, state, or zip code...">
+    <button onclick="searchAll()">🔍 Search</button>
+  </div>
+  
+  <div class="filters">
+    <div class="filter"><input type="checkbox" id="filter-spirit" checked><label for="filter-spirit">Spirit-Filled</label></div>
+    <div class="filter"><input type="checkbox" id="filter-bible" checked><label for="filter-bible">Bible-Based</label></div>
+    <div class="filter"><input type="checkbox" id="filter-endtimes"><label for="filter-endtimes">End-Times Teaching</label></div>
+    <div class="filter"><input type="checkbox" id="filter-youth"><label for="filter-youth">Youth Group</label></div>
+  </div>
+  
+  <!-- Churches Tab -->
+  <div class="tab-content active" id="tab-churches">
+    <div class="section-header">⭐ SPIRIT-FILLED CHURCHES <span id="church-count"></span></div>
+    <div id="churches-status"></div>
+    <div class="grid" id="churches-grid"></div>
+  </div>
+  
+  <!-- Events Tab -->
+  <div class="tab-content" id="tab-events">
+    <div class="section-header">📅 UPCOMING EVENTS <span id="event-count"></span></div>
+    <div class="grid" id="events-grid"></div>
+  </div>
+  
+  <!-- Youth Tab -->
+  <div class="tab-content" id="tab-youth">
+    <div class="section-header">🎓 YOUTH GROUPS <span id="youth-count"></span></div>
+    <div class="grid" id="youth-grid"></div>
+  </div>
+  
+  <!-- Bulletins Tab -->
+  <div class="tab-content" id="tab-bulletins">
+    <div class="section-header">📌 CHURCH BULLETINS <span id="bulletin-count"></span></div>
+    <div class="grid" id="bulletins-grid"></div>
+  </div>
+  
+  <!-- Submit Section -->
+  <div class="submit-section">
+    <h3>📝 Submit Your Church or Event</h3>
+    <p>Know a Spirit-filled church that should be listed? Submit it for review!</p>
+    <a href="#" class="submit-btn church" onclick="openSubmitModal('church')">⛪ Submit Your Church</a>
+    <a href="#" class="submit-btn event" onclick="openSubmitModal('event')">📅 Submit an Event</a>
+  </div>
+</main>
+
+<!-- Submit Church Modal -->
+<div class="modal" id="submit-modal">
+  <div class="modal-content">
+    <h2 id="modal-title">⛪ Submit Your Church</h2>
+    
+    <!-- Church Form -->
+    <div id="church-form">
+      <label>Church Name *</label>
+      <input type="text" id="church-name" placeholder="e.g., First Assembly of God">
+      
+      <label>Street Address *</label>
+      <input type="text" id="church-address" placeholder="e.g., 123 Main Street">
+      
+      <label>City *</label>
+      <input type="text" id="church-city" placeholder="e.g., Dallas">
+      
+      <label>State *</label>
+      <input type="text" id="church-state" placeholder="e.g., TX">
+      
+      <label>ZIP Code *</label>
+      <input type="text" id="church-zip" placeholder="e.g., 75201">
+      
+      <label>Pastor's Name</label>
+      <input type="text" id="church-pastor" placeholder="e.g., Pastor John Smith">
+      
+      <label>Phone Number</label>
+      <input type="text" id="church-phone" placeholder="e.g., (555) 123-4567">
+      
+      <label>Website</label>
+      <input type="text" id="church-website" placeholder="e.g., https://yourchurch.com">
+      
+      <label>Service Times</label>
+      <input type="text" id="church-services" placeholder="e.g., Sunday 10am & 6pm, Wed 7pm">
+      
+      <label>Denomination</label>
+      <select id="church-denom">
+        <option value="">Select...</option>
+        <option value="Assembly of God">Assembly of God</option>
+        <option value="Baptist">Baptist</option>
+        <option value="Pentecostal">Pentecostal</option>
+        <option value="Non-Denominational">Non-Denominational</option>
+        <option value="Church of God">Church of God</option>
+        <option value="Apostolic">Apostolic</option>
+        <option value="Charismatic">Charismatic</option>
+        <option value="Other">Other</option>
+      </select>
+      
+      <label>Features (check all that apply)</label>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;">
+        <label style="display:flex;align-items:center;gap:5px;color:#fff;"><input type="checkbox" id="feat-spirit"> Spirit-Filled</label>
+        <label style="display:flex;align-items:center;gap:5px;color:#fff;"><input type="checkbox" id="feat-youth"> Youth Group</label>
+        <label style="display:flex;align-items:center;gap:5px;color:#fff;"><input type="checkbox" id="feat-endtimes"> End-Times Teaching</label>
+        <label style="display:flex;align-items:center;gap:5px;color:#fff;"><input type="checkbox" id="feat-healing"> Healing Ministry</label>
+      </div>
+      
+      <label>Additional Notes</label>
+      <textarea id="church-notes" placeholder="Any additional information about your church..."></textarea>
+      
+      <label>Your Email (for follow-up) *</label>
+      <input type="email" id="church-email" placeholder="your@email.com">
+    </div>
+    
+    <!-- Event Form -->
+    <div id="event-form" style="display:none;">
+      <label>Event Title *</label>
+      <input type="text" id="event-title" placeholder="e.g., Revival Weekend">
+      
+      <label>Church Name *</label>
+      <input type="text" id="event-church" placeholder="e.g., First Assembly of God">
+      
+      <label>City & State *</label>
+      <input type="text" id="event-location" placeholder="e.g., Dallas, TX">
+      
+      <label>Date *</label>
+      <input type="date" id="event-date">
+      
+      <label>Time</label>
+      <input type="text" id="event-time" placeholder="e.g., 7:00 PM">
+      
+      <label>Description *</label>
+      <textarea id="event-description" placeholder="Describe your event..."></textarea>
+      
+      <label>Event Type</label>
+      <select id="event-type">
+        <option value="Revival">Revival</option>
+        <option value="Conference">Conference</option>
+        <option value="Youth Event">Youth Event</option>
+        <option value="Concert">Concert</option>
+        <option value="Community">Community Event</option>
+        <option value="Other">Other</option>
+      </select>
+      
+      <label>Website/Link</label>
+      <input type="text" id="event-link" placeholder="https://...">
+      
+      <label>Your Email (for follow-up) *</label>
+      <input type="email" id="event-email" placeholder="your@email.com">
+    </div>
+    
+    <div class="modal-buttons">
+      <button class="cancel" onclick="closeModal()">Cancel</button>
+      <button class="submit" onclick="submitForm()">Submit for Review</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p>⛪ BirdTurds Church Directory | "Not forsaking the assembling of ourselves together" - Hebrews 10:25</p>
+  <p style="margin-top:10px;"><a href="/">← Back to Game</a> | <a href="/news.html">📰 News</a> | <a href="/shop.html">🛒 Shop</a></p>
+</footer>
+
+<script>
+// ==================== FIREBASE CONFIG ====================
+const firebaseConfig = {
+  apiKey: "AIzaSyCCGrQz9Y0qobMWgkv7A9UHQUQ-n4_H2x0",
+  authDomain: "birdturds-a9e0b.firebaseapp.com",
+  projectId: "birdturds-a9e0b",
+  storageBucket: "birdturds-a9e0b.firebasestorage.app",
+  messagingSenderId: "483860844498",
+  appId: "1:483860844498:web:1f8f24c82986ceab8a1f99"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
+// ==================== STATE ====================
+let allChurches = [];
+let allEvents = [];
+let allYouth = [];
+let allBulletins = [];
+let currentFormType = 'church';
+
+// ==================== SAMPLE DATA ====================
+const CHURCH_DATA = [
+  {name:"Lakewood Church",city:"Houston",state:"TX",pastor:"Joel Osteen",address:"3700 Southwest Fwy",zip:"77027",denomination:"Non-Denominational",features:["Spirit-Filled","Youth Group"],services:"Sun 8:30am, 11am, 7pm",website:"https://lakewoodchurch.com"},
+  {name:"Gateway Church",city:"Southlake",state:"TX",pastor:"Robert Morris",address:"700 Blessed Way",zip:"76092",denomination:"Non-Denominational",features:["Spirit-Filled","Youth Group","End-Times"],services:"Sat 5pm, Sun 9am, 11am",website:"https://gatewaypeople.com"},
+  {name:"Bethel Church",city:"Redding",state:"CA",pastor:"Bill Johnson",address:"933 College View Dr",zip:"96003",denomination:"Non-Denominational",features:["Spirit-Filled","Healing Ministry"],services:"Sun 9am, 11:30am, 6pm",website:"https://bethel.com"},
+  {name:"Times Square Church",city:"New York",state:"NY",pastor:"Carter Conlon",address:"237 W 51st St",zip:"10019",denomination:"Non-Denominational",features:["Spirit-Filled"],services:"Sun 10am, 3pm, 6pm",website:"https://tsc.nyc"},
+  {name:"Dream City Church",city:"Phoenix",state:"AZ",pastor:"Luke Barnett",address:"13613 N Cave Creek Rd",zip:"85022",denomination:"Assembly of God",features:["Spirit-Filled","Youth Group"],services:"Sat 6pm, Sun 9am, 11am",website:"https://dreamcitychurch.us"},
+  {name:"Calvary Chapel Costa Mesa",city:"Costa Mesa",state:"CA",pastor:"Brian Brodersen",address:"3800 S Fairview St",zip:"92704",denomination:"Calvary Chapel",features:["Bible-Based","Youth Group"],services:"Sun 8am, 10am, 12pm, 6pm",website:"https://calvarychapel.com"},
+  {name:"The Potter's House",city:"Dallas",state:"TX",pastor:"T.D. Jakes",address:"6777 W Kiest Blvd",zip:"75236",denomination:"Non-Denominational",features:["Spirit-Filled"],services:"Sun 8am, 11am",website:"https://thepottershouse.org"},
+  {name:"World Changers Church",city:"College Park",state:"GA",pastor:"Creflo Dollar",address:"2500 Burdett Rd",zip:"30349",denomination:"Non-Denominational",features:["Spirit-Filled"],services:"Sun 10am, Wed 7pm",website:"https://creflodollarministries.org"},
+  {name:"Victory Church",city:"Tulsa",state:"OK",pastor:"Paul Daugherty",address:"7700 S Lewis Ave",zip:"74136",denomination:"Non-Denominational",features:["Spirit-Filled","Youth Group"],services:"Sat 6pm, Sun 9am, 11am",website:"https://victory.com"},
+  {name:"Church of the Highlands",city:"Birmingham",state:"AL",pastor:"Chris Hodges",address:"3660 Grandview Pkwy",zip:"35243",denomination:"Non-Denominational",features:["Spirit-Filled","Youth Group"],services:"Sat 5pm, Sun 9am, 11am",website:"https://churchofthehighlands.com"},
+  {name:"Elevation Church",city:"Charlotte",state:"NC",pastor:"Steven Furtick",address:"Multiple Locations",zip:"28277",denomination:"Baptist",features:["Spirit-Filled","Youth Group"],services:"Sat 5pm, Sun 9am, 11:30am",website:"https://elevationchurch.org"},
+  {name:"Life.Church",city:"Edmond",state:"OK",pastor:"Craig Groeschel",address:"4600 E 2nd St",zip:"73034",denomination:"Non-Denominational",features:["Spirit-Filled","Youth Group"],services:"Sat 5pm, Sun 9am, 11am, 1pm",website:"https://life.church"},
+  {name:"Saddleback Church",city:"Lake Forest",state:"CA",pastor:"Andy Wood",address:"1 Saddleback Pkwy",zip:"92630",denomination:"Baptist",features:["Youth Group"],services:"Sat 5pm, Sun 9am, 11am, 1pm",website:"https://saddleback.com"},
+  {name:"North Point Community Church",city:"Alpharetta",state:"GA",pastor:"Andy Stanley",address:"4350 North Point Pkwy",zip:"30022",denomination:"Non-Denominational",features:["Youth Group"],services:"Sun 9am, 11am",website:"https://northpoint.org"},
+  {name:"Transformation Church",city:"Tulsa",state:"OK",pastor:"Michael Todd",address:"1800 W New Orleans St",zip:"74127",denomination:"Non-Denominational",features:["Spirit-Filled","Youth Group"],services:"Sun 9am, 11am",website:"https://transformationchurch.us"},
+  {name:"Vous Church",city:"Miami",state:"FL",pastor:"Rich Wilkerson Jr.",address:"3401 NW 82nd Ave",zip:"33122",denomination:"Non-Denominational",features:["Spirit-Filled","Youth Group"],services:"Sun 11am, 1pm",website:"https://vouschurch.com"},
+  {name:"Mosaic",city:"Los Angeles",state:"CA",pastor:"Erwin McManus",address:"Multiple Locations",zip:"90012",denomination:"Non-Denominational",features:["Spirit-Filled"],services:"Sun 9am, 11am, 6pm",website:"https://mosaic.org"},
+  {name:"Passion City Church",city:"Atlanta",state:"GA",pastor:"Louie Giglio",address:"515 Garson Dr NE",zip:"30324",denomination:"Non-Denominational",features:["Spirit-Filled","Youth Group"],services:"Sun 9:30am, 11:45am",website:"https://passioncitychurch.com"},
+  {name:"Relentless Church",city:"Greenville",state:"SC",pastor:"John Gray",address:"Multiple Locations",zip:"29607",denomination:"Non-Denominational",features:["Spirit-Filled"],services:"Sun 10am",website:"https://relentlesschurch.com"},
+  {name:"Zoe Church",city:"Los Angeles",state:"CA",pastor:"Chad Veach",address:"5445 Vineland Ave",zip:"91601",denomination:"Non-Denominational",features:["Spirit-Filled","Youth Group"],services:"Sun 9:30am, 11:30am",website:"https://zoechurch.org"}
+];
+
+const EVENT_DATA = [
+  {title:"Summer Revival 2025",church:"Lakewood Church",location:"Houston, TX",date:"2025-07-15",time:"7:00 PM",type:"Revival",description:"Three nights of worship and miracles!"},
+  {title:"Youth Conference",church:"Gateway Church",location:"Southlake, TX",date:"2025-08-01",time:"6:00 PM",type:"Youth Event",description:"Annual youth gathering with worship and speakers."},
+  {title:"Healing Conference",church:"Bethel Church",location:"Redding, CA",date:"2025-06-20",time:"9:00 AM",type:"Conference",description:"Learn about the healing ministry of Jesus."},
+  {title:"Prayer Night",church:"Times Square Church",location:"New York, NY",date:"2025-01-15",time:"7:00 PM",type:"Other",description:"Join us for a night of corporate prayer."},
+  {title:"Worship Night",church:"Elevation Church",location:"Charlotte, NC",date:"2025-02-14",time:"7:00 PM",type:"Concert",description:"An evening of praise and worship."}
+];
+
+const YOUTH_DATA = [
+  {name:"Lakewood Youth",church:"Lakewood Church",city:"Houston",state:"TX",ageRange:"12-18",meetingTime:"Wed 7pm"},
+  {name:"Gateway Youth",church:"Gateway Church",city:"Southlake",state:"TX",ageRange:"12-18",meetingTime:"Wed 7pm"},
+  {name:"Highlands Youth",church:"Church of the Highlands",city:"Birmingham",state:"AL",ageRange:"12-18",meetingTime:"Wed 6:30pm"},
+  {name:"Elevation Youth",church:"Elevation Church",city:"Charlotte",state:"NC",ageRange:"12-18",meetingTime:"Wed 7pm"}
+];
+
+const BULLETIN_DATA = [
+  {title:"Weekly Announcements",church:"Lakewood Church",icon:"📢",content:"Join us for prayer meeting this Wednesday!"},
+  {title:"Mission Trip Sign-up",church:"Gateway Church",icon:"✈️",content:"Summer mission trip to Guatemala. Sign up now!"},
+  {title:"Food Drive",church:"Times Square Church",icon:"🍎",content:"Help us feed the homeless this winter."}
+];
+
+// ==================== TAB SWITCHING ====================
+function showTab(tab) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelector(`.tab:nth-child(${tab === 'churches' ? 1 : tab === 'events' ? 2 : tab === 'youth' ? 3 : 4})`).classList.add('active');
+  document.getElementById('tab-' + tab).classList.add('active');
+}
+
+// ==================== LOADING DATA ====================
+async function loadAllData() {
+  const statusEl = document.getElementById('churches-status');
+  
+  // Show loading with timeout fallback
+  statusEl.innerHTML = '<div class="loading"><div class="spinner"></div><p>Loading from Firebase...</p></div>';
+  
+  // Set timeout - if Firebase doesn't respond in 5 seconds, show populate button
+  const timeout = setTimeout(() => {
+    if (allChurches.length === 0) {
+      showPopulateButton();
+    }
+  }, 5000);
+  
+  try {
+    // Try to load from Firebase
+    const snapshot = await db.collection('churches').orderBy('state').limit(200).get();
+    clearTimeout(timeout);
+    
+    if (snapshot.empty) {
+      showPopulateButton();
+    } else {
+      allChurches = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      statusEl.innerHTML = '';
+      document.getElementById('church-count').textContent = `(${allChurches.length} churches)`;
+      renderChurches(allChurches);
+    }
+    
+    // Load events
+    const eventsSnap = await db.collection('events').orderBy('date').limit(100).get();
+    allEvents = eventsSnap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    document.getElementById('event-count').textContent = `(${allEvents.length} events)`;
+    renderEvents(allEvents);
+    
+    // Load youth groups
+    const youthSnap = await db.collection('youthGroups').limit(100).get();
+    allYouth = youthSnap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    document.getElementById('youth-count').textContent = `(${allYouth.length} groups)`;
+    renderYouth(allYouth);
+    
+    // Load bulletins
+    const bulletinsSnap = await db.collection('bulletins').limit(100).get();
+    allBulletins = bulletinsSnap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    document.getElementById('bulletin-count').textContent = `(${allBulletins.length} bulletins)`;
+    renderBulletins(allBulletins);
+    
+  } catch (e) {
+    clearTimeout(timeout);
+    console.error('Firebase error:', e);
+    showPopulateButton();
+  }
+}
+
+function showPopulateButton() {
+  document.getElementById('churches-status').innerHTML = `
+    <div class="empty-state">
+      <p style="margin-bottom:15px;">No churches loaded yet. Click below to add sample data!</p>
+      <button class="populate-btn" onclick="populateDatabase()">
+        🚀 Load ${CHURCH_DATA.length} Churches, ${EVENT_DATA.length} Events, ${YOUTH_DATA.length} Youth Groups & ${BULLETIN_DATA.length} Bulletins!
+      </button>
+    </div>
+  `;
+}
+
+// ==================== POPULATE DATABASE ====================
+async function populateDatabase() {
+  const statusEl = document.getElementById('churches-status');
+  statusEl.innerHTML = '<div class="loading"><div class="spinner"></div><p>Adding churches to database... Please wait...</p></div>';
+  
+  try {
+    // Add churches
+    let count = 0;
+    for (const c of CHURCH_DATA) {
+      await db.collection('churches').add({
+        ...c,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+        approved: true
+      });
+      count++;
+      statusEl.innerHTML = `<div class="loading"><div class="spinner"></div><p>Adding churches... ${count}/${CHURCH_DATA.length}</p></div>`;
+    }
+    
+    // Add events
+    statusEl.innerHTML = '<div class="loading"><div class="spinner"></div><p>Adding events...</p></div>';
+    for (const e of EVENT_DATA) {
+      await db.collection('events').add({
+        ...e,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+        approved: true
+      });
+    }
+    
+    // Add youth groups
+    statusEl.innerHTML = '<div class="loading"><div class="spinner"></div><p>Adding youth groups...</p></div>';
+    for (const y of YOUTH_DATA) {
+      await db.collection('youthGroups').add({
+        ...y,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+        approved: true
+      });
+    }
+    
+    // Add bulletins
+    statusEl.innerHTML = '<div class="loading"><div class="spinner"></div><p>Adding bulletins...</p></div>';
+    for (const b of BULLETIN_DATA) {
+      await db.collection('bulletins').add({
+        ...b,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+        approved: true
+      });
+    }
+    
+    alert('✅ SUCCESS! Added:\\n• ' + CHURCH_DATA.length + ' churches\\n• ' + EVENT_DATA.length + ' events\\n• ' + YOUTH_DATA.length + ' youth groups\\n• ' + BULLETIN_DATA.length + ' bulletins');
+    
+    // Reload
+    loadAllData();
+    
+  } catch (e) {
+    console.error(e);
+    statusEl.innerHTML = `<div class="empty-state"><p style="color:#ef4444;">Error: ${e.message}</p><button class="populate-btn" onclick="populateDatabase()">Try Again</button></div>`;
+  }
+}
+
+// ==================== RENDER FUNCTIONS ====================
+function renderChurches(list) {
+  const grid = document.getElementById('churches-grid');
+  if (!list.length) {
+    grid.innerHTML = '<div class="empty-state">No churches found.</div>';
+    return;
+  }
+  grid.innerHTML = list.map(c => `
+    <div class="card">
+      <h3>⛪ ${esc(c.name)}</h3>
+      <p>📍 ${esc(c.city)}, ${esc(c.state)} ${c.zip || ''}</p>
+      ${c.address ? `<p style="font-size:12px;color:#64748b;">${esc(c.address)}</p>` : ''}
+      ${c.pastor ? `<p>👤 ${esc(c.pastor)}</p>` : ''}
+      ${c.services ? `<p>🕐 ${esc(c.services)}</p>` : ''}
+      ${c.denomination ? `<span class="tag">${esc(c.denomination)}</span>` : ''}
+      ${(c.features || []).map(f => `<span class="tag">${esc(f)}</span>`).join('')}
+      ${c.website ? `<p style="margin-top:10px;"><a href="${esc(c.website)}" target="_blank">Visit Website →</a></p>` : ''}
+    </div>
+  `).join('');
+}
+
+function renderEvents(list) {
+  const grid = document.getElementById('events-grid');
+  if (!list.length) {
+    grid.innerHTML = '<div class="empty-state">No events found. <a href="#" onclick="showTab(\'churches\')">Load churches first!</a></div>';
+    return;
+  }
+  grid.innerHTML = list.map(e => `
+    <div class="card">
+      <h3>📅 ${esc(e.title)}</h3>
+      <p>⛪ ${esc(e.church)}</p>
+      <p>📍 ${esc(e.location)}</p>
+      <p>🗓️ ${esc(e.date)} ${e.time ? '@ ' + esc(e.time) : ''}</p>
+      ${e.description ? `<p style="margin-top:8px;font-size:13px;">${esc(e.description)}</p>` : ''}
+      <span class="tag">${esc(e.type || 'Event')}</span>
+    </div>
+  `).join('');
+}
+
+function renderYouth(list) {
+  const grid = document.getElementById('youth-grid');
+  if (!list.length) {
+    grid.innerHTML = '<div class="empty-state">No youth groups found.</div>';
+    return;
+  }
+  grid.innerHTML = list.map(y => `
+    <div class="card">
+      <h3>🎓 ${esc(y.name)}</h3>
+      <p>⛪ ${esc(y.church)}</p>
+      <p>📍 ${esc(y.city)}, ${esc(y.state)}</p>
+      <p>👥 Ages: ${esc(y.ageRange)}</p>
+      <p>🕐 ${esc(y.meetingTime)}</p>
+    </div>
+  `).join('');
+}
+
+function renderBulletins(list) {
+  const grid = document.getElementById('bulletins-grid');
+  if (!list.length) {
+    grid.innerHTML = '<div class="empty-state">No bulletins found.</div>';
+    return;
+  }
+  grid.innerHTML = list.map(b => `
+    <div class="card">
+      <h3>${b.icon || '📌'} ${esc(b.title)}</h3>
+      <p>⛪ ${esc(b.church)}</p>
+      <p style="margin-top:8px;">${esc(b.content)}</p>
+    </div>
+  `).join('');
+}
+
+// ==================== SEARCH ====================
+function searchAll() {
+  const q = document.getElementById('search-input').value.toLowerCase().trim();
+  if (!q) {
+    renderChurches(allChurches);
+    return;
+  }
+  const filtered = allChurches.filter(c => 
+    (c.name || '').toLowerCase().includes(q) ||
+    (c.city || '').toLowerCase().includes(q) ||
+    (c.state || '').toLowerCase().includes(q) ||
+    (c.zip || '').includes(q)
+  );
+  renderChurches(filtered);
+}
+
+// ==================== SUBMIT FORMS ====================
+function openSubmitModal(type) {
+  currentFormType = type;
+  document.getElementById('submit-modal').classList.add('active');
+  document.getElementById('modal-title').textContent = type === 'church' ? '⛪ Submit Your Church' : '📅 Submit an Event';
+  document.getElementById('church-form').style.display = type === 'church' ? 'block' : 'none';
+  document.getElementById('event-form').style.display = type === 'event' ? 'block' : 'none';
+  return false;
+}
+
+function closeModal() {
+  document.getElementById('submit-modal').classList.remove('active');
+}
+
+async function submitForm() {
+  try {
+    if (currentFormType === 'church') {
+      const name = document.getElementById('church-name').value.trim();
+      const city = document.getElementById('church-city').value.trim();
+      const state = document.getElementById('church-state').value.trim();
+      const email = document.getElementById('church-email').value.trim();
+      
+      if (!name || !city || !state || !email) {
+        alert('Please fill in all required fields (*)');
+        return;
+      }
+      
+      const features = [];
+      if (document.getElementById('feat-spirit').checked) features.push('Spirit-Filled');
+      if (document.getElementById('feat-youth').checked) features.push('Youth Group');
+      if (document.getElementById('feat-endtimes').checked) features.push('End-Times Teaching');
+      if (document.getElementById('feat-healing').checked) features.push('Healing Ministry');
+      
+      await db.collection('church_submissions').add({
+        name,
+        address: document.getElementById('church-address').value.trim(),
+        city,
+        state,
+        zip: document.getElementById('church-zip').value.trim(),
+        pastor: document.getElementById('church-pastor').value.trim(),
+        phone: document.getElementById('church-phone').value.trim(),
+        website: document.getElementById('church-website').value.trim(),
+        services: document.getElementById('church-services').value.trim(),
+        denomination: document.getElementById('church-denom').value,
+        features,
+        notes: document.getElementById('church-notes').value.trim(),
+        submitterEmail: email,
+        approved: false,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      
+      alert('✅ Thank you! Your church has been submitted for review. We\\'ll contact you at ' + email + ' once approved!');
+      
+    } else {
+      const title = document.getElementById('event-title').value.trim();
+      const church = document.getElementById('event-church').value.trim();
+      const location = document.getElementById('event-location').value.trim();
+      const date = document.getElementById('event-date').value;
+      const description = document.getElementById('event-description').value.trim();
+      const email = document.getElementById('event-email').value.trim();
+      
+      if (!title || !church || !location || !date || !description || !email) {
+        alert('Please fill in all required fields (*)');
+        return;
+      }
+      
+      await db.collection('event_submissions').add({
+        title,
+        church,
+        location,
+        date,
+        time: document.getElementById('event-time').value.trim(),
+        description,
+        type: document.getElementById('event-type').value,
+        link: document.getElementById('event-link').value.trim(),
+        submitterEmail: email,
+        approved: false,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      
+      alert('✅ Thank you! Your event has been submitted for review. We\\'ll contact you at ' + email + ' once approved!');
+    }
+    
+    closeModal();
+    
+  } catch (e) {
+    console.error(e);
+    alert('Error submitting: ' + e.message);
+  }
+}
+
+// ==================== UTILS ====================
+function esc(s) {
+  if (!s) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ==================== INIT ====================
+document.addEventListener('DOMContentLoaded', () => {
+  loadAllData();
+  document.getElementById('search-input').addEventListener('keypress', e => {
+    if (e.key === 'Enter') searchAll();
+  });
+});
+
+// Close modal on outside click
+document.getElementById('submit-modal').addEventListener('click', (e) => {
+  if (e.target.id === 'submit-modal') closeModal();
+});
+</script>
+</body>
+</html>

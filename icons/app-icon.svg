@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <!-- Background gradient -->
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#1e3a8a"/>
+      <stop offset="50%" style="stop-color:#0f172a"/>
+      <stop offset="100%" style="stop-color:#1e1b4b"/>
+    </linearGradient>
+    <!-- Gold gradient for text -->
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#fde047"/>
+      <stop offset="50%" style="stop-color:#facc15"/>
+      <stop offset="100%" style="stop-color:#ca8a04"/>
+    </linearGradient>
+    <!-- Red gradient -->
+    <linearGradient id="redGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#ef4444"/>
+      <stop offset="100%" style="stop-color:#b91c1c"/>
+    </linearGradient>
+    <!-- Drop shadow -->
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="2" dy="4" stdDeviation="3" flood-color="#000" flood-opacity="0.5"/>
+    </filter>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  
+  <!-- Background circle -->
+  <circle cx="256" cy="256" r="250" fill="url(#bgGrad)" stroke="#facc15" stroke-width="8"/>
+  
+  <!-- American flag stripes (subtle background) -->
+  <g opacity="0.15">
+    <rect x="50" y="80" width="412" height="25" fill="#ef4444"/>
+    <rect x="50" y="130" width="412" height="25" fill="#ef4444"/>
+    <rect x="50" y="180" width="412" height="25" fill="#ef4444"/>
+    <rect x="50" y="230" width="412" height="25" fill="#ef4444"/>
+  </g>
+  
+  <!-- Stars (subtle) -->
+  <g fill="#fff" opacity="0.2">
+    <text x="70" y="100" font-size="20">★</text>
+    <text x="100" y="120" font-size="15">★</text>
+    <text x="130" y="95" font-size="18">★</text>
+    <text x="400" y="100" font-size="20">★</text>
+    <text x="430" y="120" font-size="15">★</text>
+  </g>
+  
+  <!-- Bird Turds Logo Area - Turd emoji style -->
+  <g transform="translate(256, 180)" filter="url(#shadow)">
+    <!-- Turd shape -->
+    <ellipse cx="0" cy="30" rx="60" ry="25" fill="#7c5c3a"/>
+    <ellipse cx="0" cy="5" rx="45" ry="22" fill="#8b6914"/>
+    <ellipse cx="0" cy="-20" rx="30" ry="18" fill="#a67c52"/>
+    <ellipse cx="0" cy="-40" rx="18" ry="12" fill="#bf8c5c"/>
+    <!-- Shine -->
+    <ellipse cx="-8" cy="-35" rx="5" ry="3" fill="#fff" opacity="0.6"/>
+    <!-- Eyes -->
+    <circle cx="-12" cy="-5" r="8" fill="#fff"/>
+    <circle cx="12" cy="-5" r="8" fill="#fff"/>
+    <circle cx="-10" cy="-5" r="4" fill="#000"/>
+    <circle cx="14" cy="-5" r="4" fill="#000"/>
+    <!-- Eyebrows (angry) -->
+    <line x1="-20" y1="-18" x2="-5" y2="-15" stroke="#000" stroke-width="3" stroke-linecap="round"/>
+    <line x1="20" y1="-18" x2="5" y2="-15" stroke="#000" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  
+  <!-- WHACK A WOKE! Text - Top curved -->
+  <path id="topCurve" fill="none" d="M 80 120 Q 256 50 432 120"/>
+  <text filter="url(#shadow)">
+    <textPath href="#topCurve" startOffset="50%" text-anchor="middle">
+      <tspan fill="url(#goldGrad)" font-family="Impact, Arial Black, sans-serif" font-size="52" font-weight="bold" letter-spacing="2">WHACK A WOKE!</tspan>
+    </textPath>
+  </text>
+  
+  <!-- Crosshair behind turd -->
+  <g stroke="#ef4444" stroke-width="3" opacity="0.8">
+    <circle cx="256" cy="180" r="70" fill="none"/>
+    <line x1="256" y1="100" x2="256" y2="130"/>
+    <line x1="256" y1="230" x2="256" y2="260"/>
+    <line x1="176" y1="180" x2="206" y2="180"/>
+    <line x1="306" y1="180" x2="336" y2="180"/>
+  </g>
+  
+  <!-- BIRD TURDS Text - Bottom -->
+  <text x="256" y="340" text-anchor="middle" filter="url(#shadow)">
+    <tspan fill="#fff" font-family="Arial Black, sans-serif" font-size="38" font-weight="bold">BIRD</tspan>
+    <tspan fill="url(#goldGrad)" font-family="Arial Black, sans-serif" font-size="38" font-weight="bold"> TURDS</tspan>
+  </text>
+  
+  <!-- Tagline -->
+  <text x="256" y="375" text-anchor="middle" fill="#9ca3af" font-family="Arial, sans-serif" font-size="18" font-style="italic">
+    Entertainment with PURPOSE!
+  </text>
+  
+  <!-- American eagle silhouette -->
+  <g transform="translate(256, 430)" fill="url(#goldGrad)" opacity="0.9">
+    <path d="M0,-25 L-30,10 L-15,5 L-25,25 L0,15 L25,25 L15,5 L30,10 Z" filter="url(#shadow)"/>
+  </g>
+  
+  <!-- USA ribbon -->
+  <g transform="translate(256, 475)">
+    <rect x="-50" y="-12" width="100" height="24" rx="4" fill="url(#redGrad)" filter="url(#shadow)"/>
+    <text x="0" y="6" text-anchor="middle" fill="#fff" font-family="Arial Black, sans-serif" font-size="16" font-weight="bold">🇺🇸 USA 🇺🇸</text>
+  </g>
+</svg>
